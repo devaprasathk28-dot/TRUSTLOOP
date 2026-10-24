@@ -1,10 +1,10 @@
 {
   "manifest_version": "1.4.0",
   "evaluation_name": "TRUSTLOOP Software Reliability Validation Suite",
-  "generated_at_utc": "2026-10-24T08:45:02.151792+00:00",
+  "generated_at_utc": "2026-10-24T08:47:58.537845+00:00",
   "code_version": {
-    "git_commit": "132da1da084bbf84b31df9926d2897ab69090a82",
-    "git_commit_short": "132da1da",
+    "git_commit": "1a4470666184ac2331ee61e2e9524f19fa79fa2d",
+    "git_commit_short": "1a447066",
     "git_branch": "master",
     "git_available": true,
     "working_tree_clean": false,
@@ -72,14 +72,14 @@
     {
       "filename": "results.json",
       "relative_path": "results.json",
-      "sha256": "3a43777ae3400cc4c22f6513a2c4978b82fa861e7b1ab8298ec1ba266d597ff1",
+      "sha256": "4c63d97ee0ae7044e861da1b92f2e937792e38a249ec2346cadab18c58b8b180",
       "size_bytes": 422895,
       "description": "Complete raw sample records (500 samples), scenario metrics, trial outcomes, and structured aggregates in machine-readable JSON format."
     },
     {
       "filename": "reliability_report.md",
       "relative_path": "reliability_report.md",
-      "sha256": "f3bf7f98898be0fb3b666ebd6d1e26124e388b9439e5d787eb1b547a52bebdff",
+      "sha256": "01efc5af6e0826220d6273f9995acb9e36f6e51cd37dea6ad30d5a1dbd242791",
       "size_bytes": 16681,
       "description": "Comprehensive evaluation report with executive summary, scenario breakdowns, trial-level variance tables, metric formulas, and limitation statements in GitHub Markdown format."
     }
