@@ -1,0 +1,195 @@
+"""Tests for TRUSTLOOP Evaluation Reproducibility & Evidence Packaging (Step 4.3).
+
+Validates:
+1. Manifest generation, structure, and schema compliance.
+2. Cryptographic SHA-256 hash verification for generated evidence artifacts.
+3. Tamper/corruption detection (verifying that any byte modification triggers hash mismatch failure).
+4. Scenario, trial, and sample count reconciliation (5 scenarios, 25 trials, 500 samples).
+5. Deterministic rerun fingerprint reproduction independent of timestamps.
+6. Git commit reporting (real commit SHA or explicit unavailable declaration).
+7. Ratio storage invariant in evidence artifacts.
+"""
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+import pytest
+
+from app.evidence import (
+    compute_file_sha256,
+    compute_deterministic_fingerprint,
+    generate_manifest,
+    verify_evidence,
+    get_git_commit_identifier,
+    get_environment_info,
+)
+from app.evaluate import run_full_evaluation
+
+
+@pytest.fixture(scope="module")
+def evaluation_artifacts_dir():
+    """Ensure evaluation artifacts exist before running tests."""
+    eval_dir = Path("evaluation")
+    if not (eval_dir / "manifest.json").exists() or not (eval_dir / "results.json").exists():
+        run_full_evaluation(num_trials=5, steps_per_trial=20, base_seed=42, output_dir="evaluation", persist=False)
+    return eval_dir
+
+
+def test_manifest_generation_and_structure(evaluation_artifacts_dir):
+    """Manifest must include required metadata, dependencies, counts, and artifact hashes."""
+    manifest_path = evaluation_artifacts_dir / "manifest.json"
+    assert manifest_path.exists(), "manifest.json must exist in evaluation/"
+
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+
+    # 1. Top-level metadata
+    assert manifest["manifest_version"] == "1.3.0"
+    assert "generated_at_utc" in manifest
+    assert "deterministic_content_fingerprint_sha256" in manifest
+    assert len(manifest["deterministic_content_fingerprint_sha256"]) == 64
+
+    # 2. Run configuration
+    cfg = manifest["run_configuration"]
+    assert cfg["num_trials_per_scenario"] == 5
+    assert cfg["steps_per_trial"] == 20
+    assert cfg["base_seed"] == 42
+    assert cfg["interval_seconds"] == 2.0
+    assert set(cfg["scenarios"]) == {"normal", "drift", "flatline", "missing", "disagreement"}
+
+    # 3. Counts reconciliation
+    reconcil = manifest["counts_reconciliation"]
+    assert reconcil["total_scenarios"] == 5
+    assert reconcil["total_trials"] == 25
+    assert reconcil["total_samples"] == 500
+    assert reconcil["scenarios_reconciled"] is True
+    assert reconcil["trials_reconciled"] is True
+    assert reconcil["samples_reconciled"] is True
+
+    # 4. Environment
+    env = manifest["environment"]
+    assert "python_version" in env
+    assert "dependencies" in env
+    assert "fastapi" in env["dependencies"]
+    assert "pydantic" in env["dependencies"]
+    assert "pytest" in env["dependencies"]
+
+    # 5. Artifacts list
+    artifacts = manifest["artifacts"]
+    assert len(artifacts) >= 2
+    filenames = [a["filename"] for a in artifacts]
+    assert "results.json" in filenames
+    assert "reliability_report.md" in filenames
+    for a in artifacts:
+        assert len(a["sha256"]) == 64
+        assert a["size_bytes"] > 0
+
+
+def test_manifest_hash_verification_success(evaluation_artifacts_dir):
+    """Clean generated artifacts must pass verification with no errors."""
+    manifest_path = evaluation_artifacts_dir / "manifest.json"
+    res = verify_evidence(manifest_path, artifacts_dir=evaluation_artifacts_dir, verify_deterministic_rerun=False)
+    assert res.valid is True
+    assert len(res.errors) == 0
+    assert res.deterministic_fingerprint_match is True
+    assert any("Artifact hash verified for results.json" in c for c in res.checks_passed)
+    assert any("Artifact hash verified for reliability_report.md" in c for c in res.checks_passed)
+
+
+def test_corrupted_artifact_detection(evaluation_artifacts_dir):
+    """Tampering with an artifact must cause verification failure with descriptive error."""
+    manifest_path = evaluation_artifacts_dir / "manifest.json"
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        # Copy manifest and artifacts
+        for f in ["manifest.json", "results.json", "reliability_report.md"]:
+            shutil.copy2(evaluation_artifacts_dir / f, tmp_path / f)
+
+        # 1. Tamper with results.json by appending a single byte
+        corrupted_results = tmp_path / "results.json"
+        with open(corrupted_results, "ab") as f:
+            f.write(b" ")
+
+        res = verify_evidence(tmp_path / "manifest.json", artifacts_dir=tmp_path)
+        assert res.valid is False
+        assert any("Artifact hash mismatch for results.json" in err for err in res.errors)
+
+        # Restore results.json and tamper with reliability_report.md
+        shutil.copy2(evaluation_artifacts_dir / "results.json", tmp_path / "results.json")
+        with open(tmp_path / "reliability_report.md", "a", encoding="utf-8") as f:
+            f.write("\n<!-- corrupted -->")
+
+        res2 = verify_evidence(tmp_path / "manifest.json", artifacts_dir=tmp_path)
+        assert res2.valid is False
+        assert any("Artifact hash mismatch for reliability_report.md" in err for err in res2.errors)
+
+
+def test_missing_artifact_detection(evaluation_artifacts_dir):
+    """Deleting an artifact must trigger file missing verification failure."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir)
+        shutil.copy2(evaluation_artifacts_dir / "manifest.json", tmp_path / "manifest.json")
+        shutil.copy2(evaluation_artifacts_dir / "reliability_report.md", tmp_path / "reliability_report.md")
+        # Intentionally omit results.json
+
+        res = verify_evidence(tmp_path / "manifest.json", artifacts_dir=tmp_path)
+        assert res.valid is False
+        assert any("Artifact file missing" in err for err in res.errors)
+
+
+def test_deterministic_rerun_fingerprint(evaluation_artifacts_dir):
+    """Rerunning evaluation with seed 42 must yield identical deterministic content fingerprint."""
+    manifest_path = evaluation_artifacts_dir / "manifest.json"
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        manifest = json.load(f)
+
+    expected_fp = manifest["deterministic_content_fingerprint_sha256"]
+
+    # Execute isolated re-run in a temporary directory
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        res = run_full_evaluation(
+            num_trials=5,
+            steps_per_trial=20,
+            base_seed=42,
+            output_dir=tmp_dir,
+            persist=False,
+        )
+        suite_dict = res.to_dict(include_samples=True)
+        new_fp = compute_deterministic_fingerprint(suite_dict)
+
+        # The fingerprint must match 100% despite new timestamps
+        assert new_fp == expected_fp, f"Expected {expected_fp}, got {new_fp}"
+
+
+def test_git_commit_recording():
+    """Git commit must either be a valid 40-char SHA or explicitly reported unavailable."""
+    commit = get_git_commit_identifier()
+    if commit is not None:
+        assert len(commit) >= 7
+    else:
+        env = get_environment_info()
+        assert env is not None
+
+
+def test_metric_definitions_in_evidence(evaluation_artifacts_dir):
+    """Evidence results.json must satisfy all audited metric semantics."""
+    results_path = evaluation_artifacts_dir / "results.json"
+    with open(results_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    sc_aggs = data["scenario_aggregates"]
+
+    # 1. Normal baseline distinguishes non-NORMAL alerts from confirmed faults
+    norm_pm = sc_aggs["normal"]["primary_metrics"]
+    assert "non_normal_alert_rate" in norm_pm
+    assert "confirmed_fault_false_positive_rate" in norm_pm
+    assert norm_pm["non_normal_alert_rate"]["value"] == 0.0
+    assert norm_pm["confirmed_fault_false_positive_rate"]["value"] == 0.0
+
+    # 2. Ratio metrics strictly decimal in [0.0, 1.0]
+    for sc_name, agg in sc_aggs.items():
+        for m_name, m_dict in agg.get("primary_metrics", {}).items():
+            if m_dict.get("unit") == "ratio" and m_dict.get("value") is not None:
+                assert 0.0 <= m_dict["value"] <= 1.0

@@ -1,0 +1,100 @@
+{
+  "manifest_version": "1.3.0",
+  "evaluation_name": "TRUSTLOOP Software Reliability Validation Suite",
+  "generated_at_utc": "2026-10-24T08:32:27.740383+00:00",
+  "code_version": {
+    "git_commit": "UNAVAILABLE (not a git repository)",
+    "git_available": false,
+    "evaluation_module_version": "1.3.0"
+  },
+  "environment": {
+    "python_version": "3.14.2",
+    "python_full_version": "3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "system": "Windows",
+    "machine": "AMD64",
+    "dependencies": {
+      "fastapi": "0.143.3",
+      "pydantic": "2.14.1",
+      "pytest": "9.1.1",
+      "starlette": "1.8.0",
+      "uvicorn": "0.54.0",
+      "httpx": "0.28.1",
+      "sqlite3_lib": "3.50.4"
+    }
+  },
+  "run_configuration": {
+    "scenarios": [
+      "normal",
+      "drift",
+      "flatline",
+      "missing",
+      "disagreement"
+    ],
+    "num_trials_per_scenario": 5,
+    "steps_per_trial": 20,
+    "base_seed": 42,
+    "interval_seconds": 2.0,
+    "sampling_period_seconds": 2.0,
+    "isolated_database": true,
+    "random_seed_policy": "deterministic_per_trial: seed + trial * 1000"
+  },
+  "counts_reconciliation": {
+    "total_scenarios": 5,
+    "total_trials": 25,
+    "total_samples": 500,
+    "samples_per_trial": 20,
+    "scenarios_reconciled": true,
+    "trials_reconciled": true,
+    "samples_reconciled": true
+  },
+  "deterministic_content_fingerprint_sha256": "06e3833c38d9a6e63762a5e3b5116845352a37324ea2da8a7785ffefb02a5c30",
+  "artifacts": [
+    {
+      "filename": "results.json",
+      "relative_path": "results.json",
+      "sha256": "a0945c85fcb53be80e828ce9e1e7d85c49628985f397503e9c5ea2c2251d0d7e",
+      "size_bytes": 422895,
+      "description": "Complete raw sample records (500 samples), scenario metrics, trial outcomes, and structured aggregates in machine-readable JSON format."
+    },
+    {
+      "filename": "reliability_report.md",
+      "relative_path": "reliability_report.md",
+      "sha256": "7018db3e8b81ef7444c31a516fed8c6eb36447720fb42bf39d21a97f4abe6457",
+      "size_bytes": 16681,
+      "description": "Comprehensive evaluation report with executive summary, scenario breakdowns, trial-level variance tables, metric formulas, and limitation statements in GitHub Markdown format."
+    }
+  ],
+  "metric_specifications_summary": {
+    "normal_baseline": [
+      "non_normal_alert_rate (counts UNCERTAIN + SENSOR FAULT)",
+      "confirmed_fault_false_positive_rate (counts strictly confirmed SENSOR FAULT)"
+    ],
+    "drift": [
+      "pre_fault_false_alarm_rate (steps 1-5)",
+      "non_normal_alert_rate (active divergence steps 6-20)",
+      "confirmed_fault_detection_rate (0/71, attribution ambiguity)",
+      "latency_from_injection_to_first_alert",
+      "latency_from_threshold_crossing_to_alert"
+    ],
+    "flatline": [
+      "trial_level_detection_rate (5/5 trials)",
+      "mean_latency_to_sensor_fault (18.0s, 9 steps)"
+    ],
+    "missing": [
+      "packet_gap_handling_rate (seq +3 jumps -> UNCERTAIN)",
+      "hardware_disconnect_detection_rate (-127C -> SENSOR FAULT)"
+    ],
+    "disagreement": [
+      "uncertainty_policy_adherence_rate (100% UNCERTAIN)",
+      "confirmed_fault_detection_rate (N/A - Attribution Ambiguity)"
+    ],
+    "standard_deviation_formula": "sample_std_dev_bessel_n_minus_1",
+    "ratio_storage_policy": "decimal_floats_in_range_0_to_1"
+  },
+  "reproduction_instructions": {
+    "regenerate_command": ".venv\\Scripts\\python.exe app/evaluate.py --trials 5 --steps 20 --seed 42 --output-dir evaluation",
+    "verify_command": ".venv\\Scripts\\python.exe app/verify_evidence.py --manifest evaluation/manifest.json",
+    "test_command": ".venv\\Scripts\\python.exe -m pytest tests/test_evidence.py -v"
+  }
+}

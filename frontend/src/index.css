@@ -1,0 +1,272 @@
+/* ==========================================================================
+   TRUSTLOOP Control Center — Enterprise Design System
+   Visual Identity: Industrial precision · Evidence over decoration · Operational clarity
+   ========================================================================== */
+
+:root {
+  /* Font Families */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  /* Font Sizes - Scaled for comfortable industrial readability */
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.84375rem; /* 13.5px */
+  --text-base: 0.90625rem; /* 14.5px */
+  --text-md: 1rem;       /* 16px */
+  --text-lg: 1.1875rem;  /* 19px */
+  --text-xl: 1.375rem;   /* 22px */
+  --text-2xl: 1.625rem;  /* 26px */
+
+  /* Spacing */
+  --space-1: 0.25rem; /* 4px */
+  --space-2: 0.5rem;  /* 8px */
+  --space-3: 0.75rem; /* 12px */
+  --space-4: 1rem;    /* 16px */
+  --space-5: 1.25rem; /* 20px */
+  --space-6: 1.5rem;  /* 24px */
+  --space-8: 2rem;    /* 32px */
+
+  /* Radii - Disciplined, non-floating */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+}
+
+/* ==========================================================================
+   Dark Theme (Default)
+   ========================================================================== */
+[data-theme="dark"],
+:root:not([data-theme="light"]) {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --canvas: #101317;
+  --surface: #181D23;
+  --surface-hover: #20262E;
+  --surface-alt: #1F262F;
+  --surface-active: #28313D;
+
+  /* Borders */
+  --border: #2A313A;
+  --border-strong: #3D4754;
+  --border-focus: #52C7A0;
+
+  /* Typography */
+  --text-primary: #E6EDF3;
+  --text-secondary: #95A1B0;
+  --text-muted: #657180;
+  --text-inverse: #101317;
+
+  /* Status Colors */
+  --healthy: #52C7A0;
+  --healthy-bg: rgba(82, 199, 160, 0.12);
+  --healthy-border: rgba(82, 199, 160, 0.28);
+
+  --fault: #F25F5C;
+  --fault-bg: rgba(242, 95, 92, 0.12);
+  --fault-border: rgba(242, 95, 92, 0.28);
+
+  --warning: #E9B84D;
+  --warning-bg: rgba(233, 184, 77, 0.12);
+  --warning-border: rgba(233, 184, 77, 0.28);
+
+  --uncertain: #7B8C9E;
+  --uncertain-bg: rgba(123, 140, 158, 0.14);
+  --uncertain-border: rgba(123, 140, 158, 0.32);
+
+  --real-event: #64B5F6;
+  --real-event-bg: rgba(100, 181, 246, 0.14);
+  --real-event-border: rgba(100, 181, 246, 0.32);
+
+  /* Accent / Primary Actions */
+  --accent: #52C7A0;
+  --accent-hover: #45AE8B;
+  --accent-text: #101317;
+
+  /* Chart Colors */
+  --chart-grid: #202731;
+  --chart-axis: #657180;
+  --chart-sensor1: #52C7A0;
+  --chart-sensor2: #64B5F6;
+  --chart-diff: #E9B84D;
+}
+
+/* ==========================================================================
+   Light Theme
+   ========================================================================== */
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --canvas: #F5F7F9;
+  --surface: #FFFFFF;
+  --surface-hover: #F0F3F6;
+  --surface-alt: #EEF2F6;
+  --surface-active: #E3E8EE;
+
+  /* Borders */
+  --border: #DDE3E8;
+  --border-strong: #B9C4CE;
+  --border-focus: #167A59;
+
+  /* Typography */
+  --text-primary: #14181E;
+  --text-secondary: #4A5568;
+  --text-muted: #718096;
+  --text-inverse: #FFFFFF;
+
+  /* Status Colors */
+  --healthy: #167A59;
+  --healthy-bg: rgba(22, 122, 89, 0.10);
+  --healthy-border: rgba(22, 122, 89, 0.26);
+
+  --fault: #C92A2A;
+  --fault-bg: rgba(201, 42, 42, 0.10);
+  --fault-border: rgba(201, 42, 42, 0.26);
+
+  --warning: #B26A00;
+  --warning-bg: rgba(178, 106, 0, 0.10);
+  --warning-border: rgba(178, 106, 0, 0.26);
+
+  --uncertain: #5C6B7B;
+  --uncertain-bg: rgba(92, 107, 123, 0.10);
+  --uncertain-border: rgba(92, 107, 123, 0.26);
+
+  --real-event: #1565C0;
+  --real-event-bg: rgba(21, 101, 192, 0.10);
+  --real-event-border: rgba(21, 101, 192, 0.26);
+
+  /* Accent / Primary Actions */
+  --accent: #167A59;
+  --accent-hover: #126348;
+  --accent-text: #FFFFFF;
+
+  /* Chart Colors */
+  --chart-grid: #E8ECEF;
+  --chart-axis: #718096;
+  --chart-sensor1: #167A59;
+  --chart-sensor2: #1976D2;
+  --chart-diff: #B26A00;
+}
+
+/* ==========================================================================
+   Base Reset & Industrial Hygiene
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background-color: var(--canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Code & Tabular Numbers */
+code, pre, .mono {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Accessible Focus States */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Form inputs & buttons */
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+/* Tables */
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: var(--radius-xs);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Animations */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Mobile Sidebar Drawer & Backdrop */
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    z-index: 40;
+  }
+
+  .sidebar-responsive {
+    position: fixed !important;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease-in-out;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .sidebar-responsive.open {
+    transform: translateX(0);
+  }
+}
+
