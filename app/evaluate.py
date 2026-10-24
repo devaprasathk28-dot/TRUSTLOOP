@@ -610,7 +610,7 @@ def run_full_evaluation(
     num_trials: int = 5,
     steps_per_trial: int = 20,
     base_seed: int = 42,
-    output_dir: str = "evaluation",
+    output_dir: Optional[str] = "evaluation",
     interval_s: float = 2.0,
     persist: bool = False,
 ) -> EvaluationSuiteResult:
@@ -678,27 +678,28 @@ def run_full_evaluation(
             samples=all_samples,
         )
 
-        out_path = Path(output_dir)
-        out_path.mkdir(parents=True, exist_ok=True)
+        if output_dir:
+            out_path = Path(output_dir)
+            out_path.mkdir(parents=True, exist_ok=True)
 
-        json_file = out_path / "results.json"
-        suite_dict = suite_result.to_dict(include_samples=True)
-        with open(json_file, "w", encoding="utf-8") as f:
-            json.dump(suite_dict, f, indent=2)
+            json_file = out_path / "results.json"
+            suite_dict = suite_result.to_dict(include_samples=True)
+            with open(json_file, "w", encoding="utf-8") as f:
+                json.dump(suite_dict, f, indent=2)
 
-        md_file = out_path / "reliability_report.md"
-        generate_markdown_report(suite_result, md_file)
+            md_file = out_path / "reliability_report.md"
+            generate_markdown_report(suite_result, md_file)
 
-        # Step 4.3: Reproducibility Manifest & Artifact Integrity Hashes
-        from app.evidence import generate_manifest
-        manifest = generate_manifest(
-            results_path=json_file,
-            report_path=md_file,
-            suite_dict=suite_dict,
-        )
-        manifest_file = out_path / "manifest.json"
-        with open(manifest_file, "w", encoding="utf-8") as f:
-            json.dump(manifest, f, indent=2)
+            # Step 4.3: Reproducibility Manifest & Artifact Integrity Hashes
+            from app.evidence import generate_manifest
+            manifest = generate_manifest(
+                results_path=json_file,
+                report_path=md_file,
+                suite_dict=suite_dict,
+            )
+            manifest_file = out_path / "manifest.json"
+            with open(manifest_file, "w", encoding="utf-8") as f:
+                json.dump(manifest, f, indent=2)
 
         return suite_result
 

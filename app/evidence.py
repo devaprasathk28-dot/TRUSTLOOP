@@ -593,6 +593,7 @@ def verify_evidence(
                 num_trials=5,
                 steps_per_trial=20,
                 base_seed=42,
+                output_dir=None,
                 persist=False,
             )
             rerun_dict = rerun_res.to_dict(include_samples=True)
