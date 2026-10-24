@@ -19,9 +19,12 @@ import pytest
 from app.evidence import (
     compute_file_sha256,
     compute_deterministic_fingerprint,
+    compute_decision_fingerprint,
+    compute_complete_raw_record_fingerprint,
     generate_manifest,
     verify_evidence,
     get_git_commit_identifier,
+    get_git_provenance,
     get_environment_info,
 )
 from app.evaluate import run_full_evaluation
@@ -45,7 +48,7 @@ def test_manifest_generation_and_structure(evaluation_artifacts_dir):
         manifest = json.load(f)
 
     # 1. Top-level metadata
-    assert manifest["manifest_version"] == "1.3.0"
+    assert manifest["manifest_version"] == "1.4.0"
     assert "generated_at_utc" in manifest
     assert "deterministic_content_fingerprint_sha256" in manifest
     assert len(manifest["deterministic_content_fingerprint_sha256"]) == 64
@@ -163,14 +166,79 @@ def test_deterministic_rerun_fingerprint(evaluation_artifacts_dir):
         assert new_fp == expected_fp, f"Expected {expected_fp}, got {new_fp}"
 
 
-def test_git_commit_recording():
-    """Git commit must either be a valid 40-char SHA or explicitly reported unavailable."""
-    commit = get_git_commit_identifier()
-    if commit is not None:
-        assert len(commit) >= 7
-    else:
-        env = get_environment_info()
-        assert env is not None
+def test_decision_fingerprint_tamper_detection(evaluation_artifacts_dir):
+    """Mutating a classification decision in results.json must trigger decision fingerprint mismatch."""
+    with open(evaluation_artifacts_dir / "results.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    # Mutate a single decision in the samples array
+    data["samples"][0]["decision"] = "UNCERTAIN" if data["samples"][0]["decision"] == "NORMAL" else "NORMAL"
+
+    with open(evaluation_artifacts_dir / "manifest.json", "r", encoding="utf-8") as mf:
+        manifest = json.load(mf)
+
+    expected_fp = manifest["reproducibility_fingerprints"]["decision_level_fingerprint_sha256"]
+    mutated_fp = compute_decision_fingerprint(data)
+    assert mutated_fp != expected_fp, "Tampering with a sample decision must alter decision_level_fingerprint"
+
+
+def test_raw_record_fingerprint_tamper_detection(evaluation_artifacts_dir):
+    """Mutating raw temperature without altering decision must trigger raw-record fingerprint mismatch."""
+    with open(evaluation_artifacts_dir / "results.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    # Modify raw sensor temperature slightly (e.g. 24.5000 -> 24.5001) without changing decision
+    original_temp = data["samples"][0]["sensor_1_c"]
+    data["samples"][0]["sensor_1_c"] = round(original_temp + 0.001, 4)
+
+    with open(evaluation_artifacts_dir / "manifest.json", "r", encoding="utf-8") as mf:
+        manifest = json.load(mf)
+
+    expected_raw_fp = manifest["reproducibility_fingerprints"]["complete_raw_record_fingerprint_sha256"]
+    expected_dec_fp = manifest["reproducibility_fingerprints"]["decision_level_fingerprint_sha256"]
+
+    mutated_raw_fp = compute_complete_raw_record_fingerprint(data)
+    mutated_dec_fp = compute_decision_fingerprint(data)
+
+    # Raw record fingerprint MUST detect the change
+    assert mutated_raw_fp != expected_raw_fp, "Tampering with raw sensor reading must alter raw_record_fingerprint"
+    # Decision level fingerprint is unaffected because decisions/scores/reasons are unchanged
+    assert mutated_dec_fp == expected_dec_fp, "Decision-level fingerprint should remain invariant when decisions are unchanged"
+
+
+def test_timestamp_invariance_on_fingerprints(evaluation_artifacts_dir):
+    """Mutating run-specific timestamps must NOT alter either decision or raw-record fingerprints."""
+    with open(evaluation_artifacts_dir / "results.json", "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    with open(evaluation_artifacts_dir / "manifest.json", "r", encoding="utf-8") as mf:
+        manifest = json.load(mf)
+
+    orig_dec_fp = compute_decision_fingerprint(data)
+    orig_raw_fp = compute_complete_raw_record_fingerprint(data)
+
+    # Alter timestamps in the dictionary
+    data["timestamp_utc"] = "2099-01-01T00:00:00.000000+00:00"
+
+    mutated_dec_fp = compute_decision_fingerprint(data)
+    mutated_raw_fp = compute_complete_raw_record_fingerprint(data)
+
+    assert mutated_dec_fp == orig_dec_fp, "Timestamps must not cause false decision fingerprint mismatches"
+    assert mutated_raw_fp == orig_raw_fp, "Timestamps must not cause false raw-record fingerprint mismatches"
+
+
+def test_git_provenance_tracking():
+    """Git provenance must accurately detect repository status and commit SHA."""
+    from app.evidence import get_git_provenance
+    prov = get_git_provenance()
+    assert prov.git_available is True
+    assert prov.commit_sha is not None
+    assert len(prov.commit_sha) == 40
+    assert prov.commit_short is not None
+    assert len(prov.commit_short) >= 7
+    assert prov.branch is not None
+    # Check that summary string describes the status
+    assert prov.commit_short in prov.summary_status
 
 
 def test_metric_definitions_in_evidence(evaluation_artifacts_dir):

@@ -1,16 +1,18 @@
-"""TRUSTLOOP Evaluation Evidence Verification Command (Step 4.3).
+"""TRUSTLOOP Evaluation Evidence Verification Command (Step 4.4).
 
 Usage:
     .venv\\Scripts\\python.exe app/verify_evidence.py [--manifest evaluation/manifest.json] [--full-rerun]
 
 Validates:
-1. Manifest JSON schema and metadata.
+1. Manifest JSON schema, Git source revision, and working-tree cleanliness status.
 2. SHA-256 cryptographic hashes of all generated evidence artifacts.
 3. Scenario/trial/sample count reconciliations (5 scenarios, 25 trials, 500 samples).
 4. Scenario coverage (all 5 scenarios present).
 5. Normal baseline metric semantics (non_normal_alert_rate vs confirmed_fault_false_positive_rate).
 6. Consistent decimal storage for ratio metrics in [0.0, 1.0].
-7. Deterministic content fingerprint (independent of wall-clock timestamps).
+7. Dual-scope deterministic fingerprints:
+   - Decision-level equivalence (500 decisions, scores, and primary diagnostic reasons).
+   - Complete raw-record equivalence (500 complete raw sensor inputs, validity flags, and engine states).
 8. (Optional) Full deterministic rerun with seed 42 to verify 100% reproduction.
 """
 

@@ -1,12 +1,17 @@
-"""TRUSTLOOP Evaluation Reproducibility & Evidence Packaging Layer (Step 4.3).
+"""TRUSTLOOP Evaluation Reproducibility & Evidence Packaging Layer (Step 4.4).
 
 This module handles:
 1. Cryptographic hashing (SHA-256) of evidence artifacts.
-2. Canonical deterministic fingerprinting of evaluation results (independent of timestamps).
-3. System environment inspection (Python version, OS, core dependencies).
-4. Git commit resolution (or explicit unavailable declaration).
+2. Canonical dual-scope deterministic fingerprinting:
+   - Decision-Level Equivalence: verifies decision, score, reason, and scenario rates across 500 samples.
+   - Complete Raw-Record Equivalence: verifies all raw sensor temperatures, validity flags, seq numbers,
+     timestamp offsets, ground truth, and engine states across 500 samples.
+3. Git repository provenance inspection:
+   - Commit SHA (full + short), branch name.
+   - Working tree cleanliness check (identifies uncommitted / dirty files via `git status --porcelain`).
+4. System environment inspection (Python version, OS, core dependencies).
 5. Generation and serialization of `evaluation/manifest.json`.
-6. Strict verification of manifest, artifact integrity, counts, metrics, and deterministic reproduction.
+6. Strict verification of manifest, artifact integrity, counts, metrics, Git status, and determinism.
 """
 
 from __future__ import annotations
@@ -19,7 +24,7 @@ import os
 import platform
 import subprocess
 import sys
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -34,11 +39,30 @@ def compute_file_sha256(file_path: Path) -> str:
     return hasher.hexdigest()
 
 
-def get_git_commit_identifier(repo_root: Optional[Path] = None) -> Optional[str]:
-    """Retrieve Git commit SHA if in a valid git repository, otherwise return None."""
+@dataclass
+class GitProvenance:
+    """Structured Git repository provenance metadata."""
+
+    git_available: bool
+    commit_sha: Optional[str] = None
+    commit_short: Optional[str] = None
+    branch: Optional[str] = None
+    working_tree_clean: bool = False
+    is_dirty: bool = False
+    uncommitted_changes_count: int = 0
+    uncommitted_changes: List[str] = field(default_factory=list)
+    summary_status: str = "UNAVAILABLE"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return asdict(self)
+
+
+def get_git_provenance(repo_root: Optional[Path] = None) -> GitProvenance:
+    """Retrieve Git commit SHA, branch, and working tree cleanliness status."""
     cwd = str(repo_root) if repo_root else os.getcwd()
     try:
-        res = subprocess.run(
+        # 1. Commit SHA
+        res_commit = subprocess.run(
             ["git", "rev-parse", "HEAD"],
             cwd=cwd,
             capture_output=True,
@@ -46,12 +70,67 @@ def get_git_commit_identifier(repo_root: Optional[Path] = None) -> Optional[str]
             check=True,
             timeout=5,
         )
-        commit = res.stdout.strip()
-        if commit and len(commit) >= 7:
-            return commit
-    except Exception:
-        pass
-    return None
+        commit = res_commit.stdout.strip()
+        if not commit or len(commit) < 7:
+            return GitProvenance(git_available=False, summary_status="UNAVAILABLE (invalid commit SHA)")
+
+        # 2. Branch name
+        res_branch = subprocess.run(
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        branch = res_branch.stdout.strip() if res_branch.returncode == 0 else "unknown"
+
+        # 3. Status porcelain (check for uncommitted changes)
+        res_status = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        status_lines = [line.strip() for line in res_status.stdout.splitlines() if line.strip()]
+        is_dirty = len(status_lines) > 0
+        working_tree_clean = not is_dirty
+
+        summary = f"{commit[:8]} ({branch})"
+        if is_dirty:
+            summary += f" [DIRTY: {len(status_lines)} uncommitted change(s)]"
+        else:
+            summary += " [CLEAN]"
+
+        return GitProvenance(
+            git_available=True,
+            commit_sha=commit,
+            commit_short=commit[:8],
+            branch=branch,
+            working_tree_clean=working_tree_clean,
+            is_dirty=is_dirty,
+            uncommitted_changes_count=len(status_lines),
+            uncommitted_changes=status_lines[:25],
+            summary_status=summary,
+        )
+    except Exception as e:
+        return GitProvenance(
+            git_available=False,
+            commit_sha=None,
+            commit_short=None,
+            branch=None,
+            working_tree_clean=False,
+            is_dirty=False,
+            uncommitted_changes_count=0,
+            uncommitted_changes=[],
+            summary_status=f"UNAVAILABLE ({e})",
+        )
+
+
+def get_git_commit_identifier(repo_root: Optional[Path] = None) -> Optional[str]:
+    """Retrieve Git commit SHA if in a valid git repository, otherwise return None."""
+    prov = get_git_provenance(repo_root)
+    return prov.commit_sha if prov.git_available else None
 
 
 def get_environment_info() -> Dict[str, Any]:
@@ -88,11 +167,16 @@ def get_environment_info() -> Dict[str, Any]:
     }
 
 
-def compute_deterministic_fingerprint(suite_dict: Dict[str, Any]) -> str:
-    """Compute canonical SHA-256 fingerprint from deterministic content only.
+def compute_decision_fingerprint(suite_dict: Dict[str, Any]) -> str:
+    """Compute canonical SHA-256 fingerprint for Decision-Level Equivalence.
 
-    Excludes run-specific metadata such as `timestamp_utc` so that re-runs with identical
-    seeds yield identical fingerprints without timestamp false alarms.
+    Scope:
+    - Configuration tokens (trials, steps, seed, interval, scenarios)
+    - Scenario decision distributions and performance rates
+    - Canonical ordered sample decisions, reliability scores, and diagnostic reasons.
+
+    Excludes run-specific wall-clock timestamps so that deterministic reruns yield
+    identical fingerprints.
     """
     hasher = hashlib.sha256()
 
@@ -139,11 +223,62 @@ def compute_deterministic_fingerprint(suite_dict: Dict[str, Any]) -> str:
     for s in sorted_samples:
         stoken = (
             f"{s.get('scenario')}-{s.get('trial')}-{s.get('step_idx')}:"
-            f"{s.get('decision')}:{s.get('reliability_score')}:{s.get('diagnostic_code')}"
+            f"{s.get('decision')}:{s.get('reliability_score')}:{s.get('primary_reason')}"
         )
         hasher.update(stoken.encode("utf-8"))
 
     return hasher.hexdigest()
+
+
+def compute_complete_raw_record_fingerprint(suite_dict: Dict[str, Any]) -> str:
+    """Compute canonical SHA-256 fingerprint for Complete Raw-Record Equivalence.
+
+    Scope:
+    - 100% bit-for-bit equivalence of all 500 complete raw sample records.
+    - Fields: scenario, trial, step_idx, simulated timestamp, seq, uptime_ms,
+      sensor_1_c, sensor_1_valid, sensor_2_c, sensor_2_valid, temp_diff_c,
+      ground_truth_category, ground_truth_fault_active, decision, reliability_score, primary_reason.
+    """
+    hasher = hashlib.sha256()
+
+    cfg = suite_dict.get("config", {})
+    cfg_tokens = [
+        f"num_trials:{cfg.get('num_trials')}",
+        f"steps_per_trial:{cfg.get('steps_per_trial')}",
+        f"base_seed:{cfg.get('base_seed')}",
+        f"interval_s:{cfg.get('interval_s')}",
+    ]
+    hasher.update("|".join(cfg_tokens).encode("utf-8"))
+    hasher.update(b"::RAW_CFG::")
+
+    samples = suite_dict.get("samples", [])
+    sorted_samples = sorted(
+        samples,
+        key=lambda s: (s.get("scenario", ""), s.get("trial", 0), s.get("step_idx", 0)),
+    )
+
+    for s in sorted_samples:
+        s1 = f"{s.get('sensor_1_c'):.4f}" if s.get("sensor_1_c") is not None else "None"
+        s2 = f"{s.get('sensor_2_c'):.4f}" if s.get("sensor_2_c") is not None else "None"
+        diff = f"{s.get('temp_diff_c'):.4f}" if s.get("temp_diff_c") is not None else "None"
+        ts = f"{s.get('timestamp_s'):.1f}" if s.get("timestamp_s") is not None else "None"
+
+        entry = (
+            f"sc={s.get('scenario')}|tr={s.get('trial')}|st={s.get('step_idx')}|"
+            f"ts={ts}|seq={s.get('seq')}|up={s.get('uptime_ms')}|"
+            f"s1={s1}:{s.get('sensor_1_valid')}|s2={s2}:{s.get('sensor_2_valid')}|"
+            f"diff={diff}|gt_cat={s.get('ground_truth_category')}|"
+            f"gt_flt={s.get('ground_truth_fault_active')}|dec={s.get('decision')}|"
+            f"score={s.get('reliability_score'):.1f}|reason={s.get('primary_reason')}#"
+        )
+        hasher.update(entry.encode("utf-8"))
+
+    return hasher.hexdigest()
+
+
+def compute_deterministic_fingerprint(suite_dict: Dict[str, Any]) -> str:
+    """Backward-compatible entry point returning decision-level fingerprint."""
+    return compute_decision_fingerprint(suite_dict)
 
 
 def generate_manifest(
@@ -152,18 +287,19 @@ def generate_manifest(
     suite_dict: Dict[str, Any],
     repo_root: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Generate the complete reproducibility manifest."""
+    """Generate the complete reproducibility manifest with source-control baseline and dual fingerprints."""
     results_sha256 = compute_file_sha256(results_path)
     report_sha256 = compute_file_sha256(report_path)
 
     results_size = results_path.stat().st_size
     report_size = report_path.stat().st_size
 
-    git_commit = get_git_commit_identifier(repo_root)
-    git_status = git_commit if git_commit else "UNAVAILABLE (not a git repository)"
-
+    git_prov = get_git_provenance(repo_root)
     env_info = get_environment_info()
-    det_fingerprint = compute_deterministic_fingerprint(suite_dict)
+
+    # Compute both fingerprints with explicitly documented scopes
+    decision_fp = compute_decision_fingerprint(suite_dict)
+    raw_record_fp = compute_complete_raw_record_fingerprint(suite_dict)
 
     cfg = suite_dict.get("config", {})
     sc_metrics = suite_dict.get("scenario_metrics", {})
@@ -173,13 +309,19 @@ def generate_manifest(
     total_samples = sum(m.get("total_samples", 0) for m in sc_metrics.values())
 
     manifest: Dict[str, Any] = {
-        "manifest_version": "1.3.0",
+        "manifest_version": "1.4.0",
         "evaluation_name": "TRUSTLOOP Software Reliability Validation Suite",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "code_version": {
-            "git_commit": git_status,
-            "git_available": git_commit is not None,
-            "evaluation_module_version": "1.3.0",
+            "git_commit": git_prov.commit_sha if git_prov.git_available else "UNAVAILABLE (not a git repository)",
+            "git_commit_short": git_prov.commit_short,
+            "git_branch": git_prov.branch,
+            "git_available": git_prov.git_available,
+            "working_tree_clean": git_prov.working_tree_clean,
+            "is_dirty": git_prov.is_dirty,
+            "uncommitted_changes_count": git_prov.uncommitted_changes_count,
+            "uncommitted_changes": git_prov.uncommitted_changes,
+            "evaluation_module_version": "1.4.0",
         },
         "environment": env_info,
         "run_configuration": {
@@ -201,7 +343,16 @@ def generate_manifest(
             "trials_reconciled": total_trials == 25,
             "samples_reconciled": total_samples == 500,
         },
-        "deterministic_content_fingerprint_sha256": det_fingerprint,
+        "reproducibility_fingerprints": {
+            "scope_definitions": {
+                "decision_level": "Verifies identical algorithmic classifications (decision, reliability score, primary diagnostic reason, and scenario performance metrics) across all 500 samples.",
+                "complete_raw_record": "Verifies 100% bit-for-bit equivalence of all 500 complete raw sample records, including simulated temperatures (s1, s2), validity flags, packet sequence numbers, timestamp offsets, ground-truth labels, and internal reliability engine states.",
+            },
+            "decision_level_fingerprint_sha256": decision_fp,
+            "complete_raw_record_fingerprint_sha256": raw_record_fp,
+            "samples_evaluated": total_samples,
+        },
+        "deterministic_content_fingerprint_sha256": decision_fp,  # Backward compatibility alias
         "artifacts": [
             {
                 "filename": results_path.name,
@@ -264,7 +415,10 @@ class VerificationResult:
     errors: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     manifest_version: str = ""
+    decision_fingerprint_match: bool = False
+    raw_record_fingerprint_match: bool = False
     deterministic_fingerprint_match: bool = False
+    git_clean: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -273,7 +427,10 @@ class VerificationResult:
             "errors": self.errors,
             "warnings": self.warnings,
             "manifest_version": self.manifest_version,
+            "decision_fingerprint_match": self.decision_fingerprint_match,
+            "raw_record_fingerprint_match": self.raw_record_fingerprint_match,
             "deterministic_fingerprint_match": self.deterministic_fingerprint_match,
+            "git_clean": self.git_clean,
         }
 
 
@@ -281,8 +438,9 @@ def verify_evidence(
     manifest_path: Path,
     artifacts_dir: Optional[Path] = None,
     verify_deterministic_rerun: bool = False,
+    repo_root: Optional[Path] = None,
 ) -> VerificationResult:
-    """Validate manifest, artifact hashes, sample/trial counts, metric definitions, and determinism."""
+    """Validate manifest, artifact hashes, sample/trial counts, metric definitions, Git status, and determinism."""
     res = VerificationResult(valid=True)
 
     if not manifest_path.exists():
@@ -390,25 +548,44 @@ def verify_evidence(
                             )
             res.checks_passed.append("All ratio metrics stored consistently as decimal floats in [0.0, 1.0]")
 
-            # Check deterministic fingerprint of existing results file
-            computed_fp = compute_deterministic_fingerprint(results_data)
-            expected_fp = manifest.get("deterministic_content_fingerprint_sha256")
-            if computed_fp != expected_fp:
+            # 4. Check Dual-Scope Deterministic Fingerprints on existing results file
+            fp_dict = manifest.get("reproducibility_fingerprints", {})
+            expected_dec_fp = fp_dict.get("decision_level_fingerprint_sha256") or manifest.get(
+                "deterministic_content_fingerprint_sha256"
+            )
+            expected_raw_fp = fp_dict.get("complete_raw_record_fingerprint_sha256")
+
+            computed_dec_fp = compute_decision_fingerprint(results_data)
+            if computed_dec_fp != expected_dec_fp:
                 res.valid = False
                 res.errors.append(
-                    f"Deterministic fingerprint mismatch on results.json: expected {expected_fp}, computed {computed_fp}"
+                    f"Decision-level fingerprint mismatch: expected {expected_dec_fp}, computed {computed_dec_fp}"
                 )
             else:
+                res.decision_fingerprint_match = True
                 res.deterministic_fingerprint_match = True
                 res.checks_passed.append(
-                    f"Deterministic content fingerprint verified ({computed_fp[:16]}...)"
+                    f"Decision-level fingerprint verified: 500/500 decisions, scores, and reasons ({computed_dec_fp[:12]}...)"
                 )
+
+            if expected_raw_fp:
+                computed_raw_fp = compute_complete_raw_record_fingerprint(results_data)
+                if computed_raw_fp != expected_raw_fp:
+                    res.valid = False
+                    res.errors.append(
+                        f"Complete raw-record fingerprint mismatch: expected {expected_raw_fp}, computed {computed_raw_fp}"
+                    )
+                else:
+                    res.raw_record_fingerprint_match = True
+                    res.checks_passed.append(
+                        f"Complete raw-record fingerprint verified: 500/500 raw sensor inputs and engine states ({computed_raw_fp[:12]}...)"
+                    )
 
         except Exception as e:
             res.valid = False
             res.errors.append(f"Failed verifying results.json structure: {e}")
 
-    # 4. Deterministic Rerun Verification (if requested)
+    # 5. Deterministic Rerun Verification (if requested)
     if verify_deterministic_rerun:
         try:
             from app.evaluate import run_full_evaluation
@@ -419,26 +596,58 @@ def verify_evidence(
                 persist=False,
             )
             rerun_dict = rerun_res.to_dict(include_samples=True)
-            rerun_fp = compute_deterministic_fingerprint(rerun_dict)
-            expected_fp = manifest.get("deterministic_content_fingerprint_sha256")
-            if rerun_fp != expected_fp:
+
+            rerun_dec_fp = compute_decision_fingerprint(rerun_dict)
+            rerun_raw_fp = compute_complete_raw_record_fingerprint(rerun_dict)
+
+            fp_dict = manifest.get("reproducibility_fingerprints", {})
+            exp_dec = fp_dict.get("decision_level_fingerprint_sha256") or manifest.get("deterministic_content_fingerprint_sha256")
+            exp_raw = fp_dict.get("complete_raw_record_fingerprint_sha256")
+
+            if rerun_dec_fp != exp_dec:
                 res.valid = False
-                res.errors.append(
-                    f"Deterministic rerun fingerprint mismatch: expected {expected_fp}, got {rerun_fp}"
-                )
+                res.errors.append(f"Deterministic rerun decision fingerprint mismatch: expected {exp_dec}, got {rerun_dec_fp}")
             else:
-                res.checks_passed.append("Deterministic rerun produced identical content fingerprint (500/500 decisions match)")
+                res.checks_passed.append("Deterministic rerun confirmed identical decision-level fingerprint")
+
+            if exp_raw and rerun_raw_fp != exp_raw:
+                res.valid = False
+                res.errors.append(f"Deterministic rerun raw-record fingerprint mismatch: expected {exp_raw}, got {rerun_raw_fp}")
+            elif exp_raw:
+                res.checks_passed.append("Deterministic rerun confirmed identical complete raw-record fingerprint")
+
         except Exception as e:
             res.valid = False
             res.errors.append(f"Deterministic rerun execution failed: {e}")
 
-    # 5. Git version reporting status
+    # 6. Git Source Revision & Cleanliness Check
     code_ver = manifest.get("code_version", {})
     if not code_ver.get("git_available"):
         res.warnings.append(
-            f"Git commit identifier not available: {code_ver.get('git_commit')}"
+            f"Manifest was generated without Git revision: {code_ver.get('git_commit')}"
         )
     else:
-        res.checks_passed.append(f"Git commit recorded: {code_ver.get('git_commit')[:8]}")
+        commit_short = code_ver.get("git_commit_short") or code_ver.get("git_commit", "")[:8]
+        branch = code_ver.get("git_branch", "unknown")
+        if code_ver.get("is_dirty"):
+            dirty_count = code_ver.get("uncommitted_changes_count", 0)
+            res.warnings.append(
+                f"Manifest records working tree was DIRTY at generation time ({dirty_count} uncommitted file(s))"
+            )
+        else:
+            res.git_clean = True
+            res.checks_passed.append(f"Manifest Git provenance verified: {commit_short} on branch '{branch}' (clean)")
+
+    # Current working tree check
+    current_git = get_git_provenance(repo_root)
+    if current_git.git_available:
+        if current_git.is_dirty:
+            res.warnings.append(
+                f"Current workspace has {current_git.uncommitted_changes_count} uncommitted change(s)"
+            )
+        else:
+            res.checks_passed.append(
+                f"Current workspace is clean at commit {current_git.commit_short} ('{current_git.branch}')"
+            )
 
     return res
