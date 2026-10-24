@@ -48,7 +48,9 @@ class GitProvenance:
     commit_short: Optional[str] = None
     branch: Optional[str] = None
     working_tree_clean: bool = False
+    source_code_clean: bool = True
     is_dirty: bool = False
+    code_dirty_count: int = 0
     uncommitted_changes_count: int = 0
     uncommitted_changes: List[str] = field(default_factory=list)
     summary_status: str = "UNAVAILABLE"
@@ -96,9 +98,26 @@ def get_git_provenance(repo_root: Optional[Path] = None) -> GitProvenance:
         is_dirty = len(status_lines) > 0
         working_tree_clean = not is_dirty
 
+        # Separate source code changes from evaluation artifact output files being generated
+        code_dirty_lines = [
+            line
+            for line in status_lines
+            if not any(
+                f in line
+                for f in [
+                    "evaluation/results.json",
+                    "evaluation/reliability_report.md",
+                    "evaluation/manifest.json",
+                ]
+            )
+        ]
+        source_code_clean = len(code_dirty_lines) == 0
+
         summary = f"{commit[:8]} ({branch})"
-        if is_dirty:
-            summary += f" [DIRTY: {len(status_lines)} uncommitted change(s)]"
+        if not source_code_clean:
+            summary += f" [SOURCE DIRTY: {len(code_dirty_lines)} modified file(s)]"
+        elif is_dirty:
+            summary += " [CLEAN SOURCE, outputs pending commit]"
         else:
             summary += " [CLEAN]"
 
@@ -108,7 +127,9 @@ def get_git_provenance(repo_root: Optional[Path] = None) -> GitProvenance:
             commit_short=commit[:8],
             branch=branch,
             working_tree_clean=working_tree_clean,
+            source_code_clean=source_code_clean,
             is_dirty=is_dirty,
+            code_dirty_count=len(code_dirty_lines),
             uncommitted_changes_count=len(status_lines),
             uncommitted_changes=status_lines[:25],
             summary_status=summary,
@@ -120,7 +141,9 @@ def get_git_provenance(repo_root: Optional[Path] = None) -> GitProvenance:
             commit_short=None,
             branch=None,
             working_tree_clean=False,
+            source_code_clean=False,
             is_dirty=False,
+            code_dirty_count=0,
             uncommitted_changes_count=0,
             uncommitted_changes=[],
             summary_status=f"UNAVAILABLE ({e})",
@@ -317,8 +340,10 @@ def generate_manifest(
             "git_commit_short": git_prov.commit_short,
             "git_branch": git_prov.branch,
             "git_available": git_prov.git_available,
+            "source_code_clean": git_prov.source_code_clean,
             "working_tree_clean": git_prov.working_tree_clean,
             "is_dirty": git_prov.is_dirty,
+            "code_dirty_count": git_prov.code_dirty_count,
             "uncommitted_changes_count": git_prov.uncommitted_changes_count,
             "uncommitted_changes": git_prov.uncommitted_changes,
             "evaluation_module_version": "1.4.0",
@@ -630,14 +655,14 @@ def verify_evidence(
     else:
         commit_short = code_ver.get("git_commit_short") or code_ver.get("git_commit", "")[:8]
         branch = code_ver.get("git_branch", "unknown")
-        if code_ver.get("is_dirty"):
-            dirty_count = code_ver.get("uncommitted_changes_count", 0)
-            res.warnings.append(
-                f"Manifest records working tree was DIRTY at generation time ({dirty_count} uncommitted file(s))"
-            )
-        else:
+        if code_ver.get("source_code_clean", not code_ver.get("is_dirty", True)):
             res.git_clean = True
-            res.checks_passed.append(f"Manifest Git provenance verified: {commit_short} on branch '{branch}' (clean)")
+            res.checks_passed.append(f"Manifest Git source code verified clean at commit {commit_short} on branch '{branch}'")
+        else:
+            dirty_count = code_ver.get("code_dirty_count") or code_ver.get("uncommitted_changes_count", 0)
+            res.warnings.append(
+                f"Manifest records source code was DIRTY at generation time ({dirty_count} uncommitted file(s))"
+            )
 
     # Current working tree check
     current_git = get_git_provenance(repo_root)
