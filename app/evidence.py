@@ -664,6 +664,42 @@ def verify_evidence(
                 f"Manifest records source code was DIRTY at generation time ({dirty_count} uncommitted file(s))"
             )
 
+        # Check source tree equivalence between manifest commit and current revision
+        manifest_commit = code_ver.get("git_commit")
+        if manifest_commit and not manifest_commit.startswith("UNAVAILABLE"):
+            try:
+                diff_proc = subprocess.run(
+                    [
+                        "git",
+                        "diff",
+                        "--name-only",
+                        manifest_commit,
+                        "HEAD",
+                        "--",
+                        "app/",
+                        "tests/",
+                        "frontend/",
+                        "requirements.txt",
+                        ".gitignore",
+                    ],
+                    cwd=str(repo_root) if repo_root else os.getcwd(),
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                )
+                if diff_proc.returncode == 0:
+                    diff_files = [f.strip() for f in diff_proc.stdout.splitlines() if f.strip()]
+                    if len(diff_files) == 0:
+                        res.checks_passed.append(
+                            f"Source tree equivalence confirmed: zero differences in source files between manifest commit {commit_short} and HEAD"
+                        )
+                    else:
+                        res.warnings.append(
+                            f"Source divergence detected between manifest commit {commit_short} and HEAD: {len(diff_files)} file(s) modified: {diff_files}"
+                        )
+            except Exception as e:
+                res.warnings.append(f"Could not verify source diff against manifest commit {commit_short}: {e}")
+
     # Current working tree check
     current_git = get_git_provenance(repo_root)
     if current_git.git_available:
