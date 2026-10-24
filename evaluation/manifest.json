@@ -1,11 +1,21 @@
 {
-  "manifest_version": "1.3.0",
+  "manifest_version": "1.4.0",
   "evaluation_name": "TRUSTLOOP Software Reliability Validation Suite",
-  "generated_at_utc": "2026-10-24T08:32:27.740383+00:00",
+  "generated_at_utc": "2026-10-24T08:45:02.151792+00:00",
   "code_version": {
-    "git_commit": "UNAVAILABLE (not a git repository)",
-    "git_available": false,
-    "evaluation_module_version": "1.3.0"
+    "git_commit": "132da1da084bbf84b31df9926d2897ab69090a82",
+    "git_commit_short": "132da1da",
+    "git_branch": "master",
+    "git_available": true,
+    "working_tree_clean": false,
+    "is_dirty": true,
+    "uncommitted_changes_count": 3,
+    "uncommitted_changes": [
+      "M evaluation/manifest.json",
+      "M evaluation/reliability_report.md",
+      "M evaluation/results.json"
+    ],
+    "evaluation_module_version": "1.4.0"
   },
   "environment": {
     "python_version": "3.14.2",
@@ -48,19 +58,28 @@
     "trials_reconciled": true,
     "samples_reconciled": true
   },
-  "deterministic_content_fingerprint_sha256": "06e3833c38d9a6e63762a5e3b5116845352a37324ea2da8a7785ffefb02a5c30",
+  "reproducibility_fingerprints": {
+    "scope_definitions": {
+      "decision_level": "Verifies identical algorithmic classifications (decision, reliability score, primary diagnostic reason, and scenario performance metrics) across all 500 samples.",
+      "complete_raw_record": "Verifies 100% bit-for-bit equivalence of all 500 complete raw sample records, including simulated temperatures (s1, s2), validity flags, packet sequence numbers, timestamp offsets, ground-truth labels, and internal reliability engine states."
+    },
+    "decision_level_fingerprint_sha256": "6df52d2259f9c656187f027cacb371d43e01473fb5122117ed96d90e3cce39e0",
+    "complete_raw_record_fingerprint_sha256": "adcae316e82edb7ddf5e9a090eec1f7add8c6a32691e1d4426561d28e2b05cd0",
+    "samples_evaluated": 500
+  },
+  "deterministic_content_fingerprint_sha256": "6df52d2259f9c656187f027cacb371d43e01473fb5122117ed96d90e3cce39e0",
   "artifacts": [
     {
       "filename": "results.json",
       "relative_path": "results.json",
-      "sha256": "a0945c85fcb53be80e828ce9e1e7d85c49628985f397503e9c5ea2c2251d0d7e",
+      "sha256": "3a43777ae3400cc4c22f6513a2c4978b82fa861e7b1ab8298ec1ba266d597ff1",
       "size_bytes": 422895,
       "description": "Complete raw sample records (500 samples), scenario metrics, trial outcomes, and structured aggregates in machine-readable JSON format."
     },
     {
       "filename": "reliability_report.md",
       "relative_path": "reliability_report.md",
-      "sha256": "7018db3e8b81ef7444c31a516fed8c6eb36447720fb42bf39d21a97f4abe6457",
+      "sha256": "f3bf7f98898be0fb3b666ebd6d1e26124e388b9439e5d787eb1b547a52bebdff",
       "size_bytes": 16681,
       "description": "Comprehensive evaluation report with executive summary, scenario breakdowns, trial-level variance tables, metric formulas, and limitation statements in GitHub Markdown format."
     }

@@ -8,7 +8,7 @@
 ## 1. Executive Suite Summary & Configuration
 
 - **Evaluation Version**: `1.2.1` (Metric Semantics Audit)
-- **Timestamp (UTC)**: `2026-10-24T08:32:27.492227+00:00`
+- **Timestamp (UTC)**: `2026-10-24T08:45:01.739505+00:00`
 - **Total Scenarios Evaluated**: `5`
 - **Total Independent Trials**: `25` (5 trials/scenario)
 - **Total Telemetry Samples**: `500` (20 samples/trial)

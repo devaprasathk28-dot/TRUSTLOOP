@@ -1,6 +1,6 @@
 {
   "evaluation_version": "1.2.0",
-  "timestamp_utc": "2026-10-24T08:32:27.492227+00:00",
+  "timestamp_utc": "2026-10-24T08:45:01.739505+00:00",
   "config": {
     "num_trials": 5,
     "steps_per_trial": 20,
@@ -1751,7 +1751,7 @@
   },
   "suite_aggregate": {
     "suite_version": "1.2.0",
-    "timestamp_utc": "2026-10-24T08:32:27.492227+00:00",
+    "timestamp_utc": "2026-10-24T08:45:01.739505+00:00",
     "total_scenarios": 5,
     "total_trials": 25,
     "total_samples": 500,
