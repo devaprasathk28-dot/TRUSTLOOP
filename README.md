@@ -29,6 +29,9 @@ TRUSTLOOP is an industrial-grade IoT telemetry validation, fault-attribution, an
 11. [Installation & Running](#installation--running)
 12. [Testing & Evidence Verification](#testing--evidence-verification)
 13. [Repository Structure](#repository-structure)
+14. [Security, Governance & Operational Limitations](#security-governance--operational-limitations)
+15. [Troubleshooting](#troubleshooting)
+16. [Contributing & Maintainer](#contributing--maintainer)
 
 ---
 
@@ -468,3 +471,49 @@ TRUSTLOOP/
 ├── .gitignore                          # Excludes .env, local *.db, logs, backups & secrets.h
 └── requirements.txt                    # Python package dependencies
 ```
+
+---
+
+## Security, Governance & Operational Limitations
+
+- **Credential & Secret Isolation:** Broker passwords and Wi-Fi credentials belong strictly in `.env` and `firmware/esp32_trustloop/secrets.h` (both excluded in `.gitignore`). API endpoints expose only non-sensitive host/port status and are tested against secret leakage in `tests/test_api.py`.
+- **Database Write Isolation:** Only [`app/gateway.py`](app/gateway.py) (and [`app/simulate.py`](app/simulate.py) via `ingest_payload`) writes to `data/trustloop.db`. All read endpoints in [`app/api.py`](app/api.py) open SQLite strictly with `?mode=ro` and `PRAGMA query_only = ON`.
+- **Score vs. Probability Transparency:** Deterministic `reliability_score` (`0.0–100.0`) is an engineering penalty index (`calibrated_probability = None`), kept explicitly distinct from Platt-calibrated ML probabilities so operators never mistake heuristic scores for empirical likelihoods.
+- **Empirical Field Scope:** Offline benchmarks verify deterministic rule behavior, safety invariants, calibration, and synthetic fault separation. Unlabeled physical captures are never evaluated against heuristic outputs to avoid circular ground-truth claims.
+- **Graceful Degradation:** If model artifacts are missing or corrupted, `ModelManager` and `AnomalyDetector` transition to `UNAVAILABLE` and `HybridArbiter` seamlessly continues operating via deterministic physical rules.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely Cause | Resolution |
+| :--- | :--- | :--- |
+| **`503` / Database missing on `/api/overview`** | Fresh clone without `data/trustloop.db` initialized yet | Run `python app/gateway.py` or trigger a step in the simulator (`python app/simulate.py --scenario normal --count 5`) to initialize SQLite tables. |
+| **Frontend shows API offline / proxy `ECONNREFUSED`** | Vite (`:5173`) is running without FastAPI (`:8000`) | Start the backend via `python -m uvicorn app.api:app --host 127.0.0.1 --port 8000`. |
+| **Gateway fails to connect to `127.0.0.1:1883`** | Mosquitto broker stopped or `.env` credentials mismatch | Start Mosquitto and verify `TRUSTLOOP_MQTT_USER` / `TRUSTLOOP_MQTT_PASSWORD` in `.env` match your broker password file. |
+| **`InconsistentVersionWarning` from `scikit-learn`** | Serialized `1.9.1` model artifacts loaded under `scikit-learn==1.8.0` | Expected informational warning on startup; inference remains functional, or retrain locally via `python app/train.py` if exact runtime version parity is desired. |
+
+---
+
+## Contributing & Maintainer
+
+Contributions, bug reports, and architecture improvements are welcome:
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/your-feature`).
+2. Ensure all verification checks pass before submitting a pull request:
+   - `python -m pytest`
+   - `cd frontend && npm run lint && npm run build`
+   - `python app/verify_evidence.py`
+3. Keep `.env`, `secrets.h`, local `*.db`, and backup artifacts untracked.
+
+**Maintainer:** DEVAPRASATH K ([devaprasathk28-dot](https://github.com/devaprasathk28-dot/TRUSTLOOP))
+
+---
+
+<div align="center">
+
+**TRUSTLOOP** — Built for explainable, safety-first IoT telemetry reliability.
+
+[Back to Top ↑](#trustloop)
+
+</div>
