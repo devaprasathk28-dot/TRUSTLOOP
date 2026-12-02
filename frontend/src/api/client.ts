@@ -142,5 +142,26 @@ export const api = {
     });
     return handleResponse<SimulatorStatus>(res);
   },
+
+  // AI/ML Model Endpoints
+  async getModelStatus(): Promise<import('../types').ModelStatus> {
+    const res = await fetch(`${BASE_URL}/model/status`);
+    return handleResponse<import('../types').ModelStatus>(res);
+  },
+
+  async getAnomalyModelStatus(): Promise<any> {
+    const res = await fetch(`${BASE_URL}/model/anomaly/status`);
+    return handleResponse<any>(res);
+  },
+
+  async getModelEvaluation(): Promise<import('../types').ModelEvaluationReport> {
+    const res = await fetch(`${BASE_URL}/model/evaluation`);
+    return handleResponse<import('../types').ModelEvaluationReport>(res);
+  },
+
+  async getAnomalyEvaluation(): Promise<any> {
+    const res = await fetch(`${BASE_URL}/model/anomaly/evaluation`);
+    return handleResponse<any>(res);
+  },
 };
 

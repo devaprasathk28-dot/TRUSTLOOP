@@ -1,0 +1,16 @@
+{
+  "model_name": "ssl_tcn_d8_derivative_v1_0_0",
+  "architecture": "DualHeadTCNSequenceAutoencoder",
+  "latent_dim": 8,
+  "parameters": 32294,
+  "lambda_deriv": 0.1,
+  "strategy": "Strategy_B_Temporal_Derivative_Auxiliary_Head",
+  "initialization_policy": "scratch_seed_42",
+  "best_epoch": 56,
+  "best_val_loss": 1.3496289475854621,
+  "best_val_level_loss": 0.16553164336336665,
+  "best_val_deriv_loss": 11.840972498238806,
+  "total_epochs": 60,
+  "training_duration_seconds": 86.35,
+  "seed": 42
+}

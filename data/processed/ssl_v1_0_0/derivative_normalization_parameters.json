@@ -1,0 +1,8 @@
+{
+  "fitted_on_split": "train",
+  "num_training_derivative_points": 42082,
+  "mean_delta_c": 4.7e-05,
+  "std_delta_c": 0.013157,
+  "median_abs_delta_c": 0.0,
+  "p95_abs_delta_c": 0.034626
+}

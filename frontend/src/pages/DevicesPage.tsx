@@ -158,6 +158,7 @@ export const DevicesPage: React.FC<DevicesPageProps> = ({
                     <th style={{ padding: '10px 14px' }}>Last Telemetry</th>
                     <th style={{ padding: '10px 14px' }}>Sensor 1 (°C)</th>
                     <th style={{ padding: '10px 14px' }}>Sensor 2 (°C)</th>
+                    <th style={{ padding: '10px 14px' }}>Sensor 3 (°C)</th>
                     <th style={{ padding: '10px 14px' }}>Diff (ΔT)</th>
                     <th style={{ padding: '10px 14px' }}>Reliability</th>
                     <th style={{ padding: '10px 14px', textAlign: 'right' }}>Actions</th>
@@ -233,6 +234,16 @@ export const DevicesPage: React.FC<DevicesPageProps> = ({
                           {dev.sensor_2_c !== null ? `${dev.sensor_2_c.toFixed(2)}°C` : 'N/A'}{' '}
                           {dev.sensor_2_valid === false && (
                             <span style={{ color: 'var(--fault)', fontWeight: 600 }} title="Sensor 2 reported invalid">
+                              (ERR)
+                            </span>
+                          )}
+                        </td>
+                        <td className="mono" style={{ padding: '10px 14px' }}>
+                          {dev.sensor_3_c !== null && dev.sensor_3_c !== undefined
+                            ? `${dev.sensor_3_c.toFixed(2)}°C`
+                            : '—'}{' '}
+                          {dev.sensor_3_valid === false && (
+                            <span style={{ color: 'var(--fault)', fontWeight: 600 }} title="Sensor 3 reported invalid">
                               (ERR)
                             </span>
                           )}
@@ -360,7 +371,7 @@ export const DevicesPage: React.FC<DevicesPageProps> = ({
 
             <div style={{ borderTop: '1px solid var(--border)', paddingTop: 'var(--space-3)' }}>
               <span style={{ fontSize: 'var(--text-2xs)', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
-                Dual Sensor Channel
+                Sensor Channels
               </span>
               <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)' }}>
@@ -371,6 +382,12 @@ export const DevicesPage: React.FC<DevicesPageProps> = ({
                   <span style={{ color: 'var(--chart-sensor2)' }}>DS18B20 #2:</span>
                   <span className="mono">{selectedDevice.sensor_2_c !== null ? `${selectedDevice.sensor_2_c.toFixed(2)}°C` : 'N/A'}</span>
                 </div>
+                {selectedDevice.sensor_3_c !== null && selectedDevice.sensor_3_c !== undefined && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)' }}>
+                    <span style={{ color: 'var(--chart-sensor3)' }}>DS18B20 #3:</span>
+                    <span className="mono">{`${selectedDevice.sensor_3_c.toFixed(2)}°C`}</span>
+                  </div>
+                )}
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 'var(--text-xs)', fontWeight: 600 }}>
                   <span>Concordance ΔT:</span>
                   <span className="mono">{selectedDevice.temp_diff_c !== null ? `${selectedDevice.temp_diff_c.toFixed(2)}°C` : 'N/A'}</span>

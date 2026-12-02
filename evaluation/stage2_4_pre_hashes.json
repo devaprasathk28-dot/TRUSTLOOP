@@ -1,0 +1,26 @@
+{
+  "models/ssl_tcn_v1_0_0/best_checkpoint.pt": {
+    "sha256": "aed22dc19f7721740b5c303ea080567eb0a6bb0d3bc5f7187f05dcf8d2e19563",
+    "size_bytes": 170461
+  },
+  "models/ssl_tcn_d8_v1_0_0/best_checkpoint.pt": {
+    "sha256": "20e5f121b0e8959221154dd4f3981a64aa4c570c4ae3a0e61766199d642b3754",
+    "size_bytes": 146589
+  },
+  "models/ssl_tcn_d4_v1_0_0/best_checkpoint.pt": {
+    "sha256": "3f4d3cbca0ec1ef158b17df5cfb037d2d8d0d815878fc4d484ad037967934b09",
+    "size_bytes": 134685
+  },
+  "models/representation_baselines_v1_0_0/pca_3sensor_d16.joblib": {
+    "sha256": "28ee4dba60bc9fff71a66fe41506b43b615ec3145aa845cda006629c720de0a4",
+    "size_bytes": 9855
+  },
+  "models/representation_baselines_v1_0_0/pca_2sensor_d16.joblib": {
+    "sha256": "fc0de58bcb919e21b2dc8bf430fddbc370a7114d4f858967e4c136e1e56d59e2",
+    "size_bytes": 7103
+  },
+  "data/processed/ssl_v1_0_0/windows_combined.npz": {
+    "sha256": "600968cdd1d57e295f4777ff9dcdee11fd6a7545f326b336ad5dffa778adc6da",
+    "size_bytes": 97981
+  }
+}

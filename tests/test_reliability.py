@@ -383,6 +383,87 @@ class TestReliabilityEngine(unittest.TestCase):
         self.assertEqual(assessment.decision, Decision.SENSOR_FAULT)
         self.assertTrue(any("frozen" in r.lower() for r in assessment.reasons))
 
+    def test_three_sensor_gradual_drift_does_not_falsely_flag_stable_sensors_as_frozen(self):
+        """In 3-sensor mode, two agreeing constant sensors must not be flagged as frozen when sensor 3 drifts."""
+        window_size = 5
+        for i in range(1, window_size):
+            self.engine.evaluate(
+                {
+                    "node_id": "three-sensor-node",
+                    "seq": i,
+                    "uptime_ms": i * 2000,
+                    "sensor_1_c": 24.0,
+                    "sensor_1_valid": True,
+                    "sensor_2_c": 24.1,
+                    "sensor_2_valid": True,
+                    "sensor_3_c": 24.0 + (i * 0.5),  # Sensor 3 gradually drifts
+                    "sensor_3_valid": True,
+                },
+                received_timestamp=100.0 + i * 2.0,
+            )
+
+        # 5th sample: S1 and S2 remain constant and concordant, S3 has drifted to 26.5C
+        assessment = self.engine.evaluate(
+            {
+                "node_id": "three-sensor-node",
+                "seq": window_size,
+                "uptime_ms": window_size * 2000,
+                "sensor_1_c": 24.0,
+                "sensor_1_valid": True,
+                "sensor_2_c": 24.1,
+                "sensor_2_valid": True,
+                "sensor_3_c": 26.5,
+                "sensor_3_valid": True,
+            },
+            received_timestamp=100.0 + window_size * 2.0,
+        )
+
+        # Stable sensors 1 and 2 must NOT be declared frozen/flatlined
+        self.assertFalse(any("Sensor 1 appears frozen" in r for r in assessment.reasons))
+        self.assertFalse(any("Sensor 2 appears frozen" in r for r in assessment.reasons))
+        # Constant agreement is not proof of health; cross-sensor disagreement produces UNCERTAIN outcome
+        self.assertEqual(assessment.decision, Decision.UNCERTAIN)
+
+    def test_three_sensor_single_sensor_true_flatline_detected(self):
+        """In 3-sensor mode, a single frozen sensor with no steady partner while others vary IS detected."""
+        window_size = 5
+        for i in range(1, window_size):
+            self.engine.evaluate(
+                {
+                    "node_id": "three-sensor-node-flatline",
+                    "seq": i,
+                    "uptime_ms": i * 2000,
+                    "sensor_1_c": 22.0,  # Sensor 1 stuck flatlined
+                    "sensor_1_valid": True,
+                    "sensor_2_c": 24.0 + (i * 0.2),  # Sensor 2 varying with environment
+                    "sensor_2_valid": True,
+                    "sensor_3_c": 24.1 + (i * 0.2),  # Sensor 3 varying with environment
+                    "sensor_3_valid": True,
+                },
+                received_timestamp=100.0 + i * 2.0,
+            )
+
+        # 5th sample
+        assessment = self.engine.evaluate(
+            {
+                "node_id": "three-sensor-node-flatline",
+                "seq": window_size,
+                "uptime_ms": window_size * 2000,
+                "sensor_1_c": 22.0,
+                "sensor_1_valid": True,
+                "sensor_2_c": 25.0,
+                "sensor_2_valid": True,
+                "sensor_3_c": 25.1,
+                "sensor_3_valid": True,
+            },
+            received_timestamp=100.0 + window_size * 2.0,
+        )
+
+        self.assertEqual(assessment.decision, Decision.SENSOR_FAULT)
+        self.assertTrue(any("Sensor 1 appears frozen" in r for r in assessment.reasons))
+        self.assertFalse(any("Sensor 2 appears frozen" in r for r in assessment.reasons))
+        self.assertFalse(any("Sensor 3 appears frozen" in r for r in assessment.reasons))
+
     def test_insufficient_duration_does_not_trigger_flatline(self):
         """Readings with too few samples or insufficient elapsed time do not trigger flatline."""
         # Only 2 samples

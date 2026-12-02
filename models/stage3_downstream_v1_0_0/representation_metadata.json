@@ -1,0 +1,21 @@
+{
+  "total_samples": 600,
+  "feature_dimensions": {
+    "Representation A (Engineered)": 43,
+    "Representation B (PCA)": 16,
+    "Representation C (TCN-D16)": 16,
+    "Representation D (TCN-D8)": 8
+  },
+  "extraction_duration_seconds": {
+    "engineered": 1.719,
+    "pca": 0.009,
+    "tcn_d16": 0.321,
+    "tcn_d8": 0.14
+  },
+  "finite_checks": {
+    "engineered": true,
+    "pca": true,
+    "tcn_d16": true,
+    "tcn_d8": true
+  }
+}

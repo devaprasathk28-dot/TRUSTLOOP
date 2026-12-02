@@ -1,0 +1,50 @@
+{
+  "adapter_engineered_43.joblib": {
+    "size_bytes": 2951,
+    "sha256": "92380c194787408b6fd207d73011ebbd1a0165f6ec978e04849643f42037a1e8"
+  },
+  "baseline_evaluation_results.json": {
+    "size_bytes": 9058,
+    "sha256": "a030b5d21dba08d34be839fd73f93986109a89c6feddd1719b1d08dc483fdcf2"
+  },
+  "pca_2sensor_d16.joblib": {
+    "size_bytes": 7103,
+    "sha256": "fc0de58bcb919e21b2dc8bf430fddbc370a7114d4f858967e4c136e1e56d59e2"
+  },
+  "pca_2sensor_d24.joblib": {
+    "size_bytes": 9119,
+    "sha256": "0f01b4381ba4624f300f3d3249cd5a124567a81f85c0d88553a4feca71708621"
+  },
+  "pca_2sensor_d4.joblib": {
+    "size_bytes": 4079,
+    "sha256": "2193c903be195309e51595ed8b07bfb185b10d727509c4167803557fe2da79c8"
+  },
+  "pca_2sensor_d8.joblib": {
+    "size_bytes": 5087,
+    "sha256": "59a2e66f7a17579bf25268762809bc2cb2925461008c7180cca80958985dd884"
+  },
+  "pca_3sensor_d16.joblib": {
+    "size_bytes": 9855,
+    "sha256": "28ee4dba60bc9fff71a66fe41506b43b615ec3145aa845cda006629c720de0a4"
+  },
+  "pca_3sensor_d24.joblib": {
+    "size_bytes": 12831,
+    "sha256": "615463a6e73aab577545f2b4ce78b965ce29d28e2203334ecd3bb155c2062f2d"
+  },
+  "pca_3sensor_d4.joblib": {
+    "size_bytes": 5391,
+    "sha256": "f9758f1c772b7cd4850203bfaabd022ee5f12ad652f6273f1e78c44a86559718"
+  },
+  "pca_3sensor_d8.joblib": {
+    "size_bytes": 6879,
+    "sha256": "eb79723d52a317369cfeef241044a4b4c1950c235bec0c250aed431b97cd3957"
+  },
+  "scaler_statistical_2sensor.joblib": {
+    "size_bytes": 1255,
+    "sha256": "e7dbb0bb1af2976a727ce180cb16d589aa8f2f71eac2e229c2afd64b68642bb9"
+  },
+  "scaler_statistical_3sensor.joblib": {
+    "size_bytes": 1543,
+    "sha256": "359a32ac56f360f8d410658ad1e58c35b9800c29a181b7cc62faf0fdafae929b"
+  }
+}

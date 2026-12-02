@@ -1,0 +1,278 @@
+{
+  "model_version": "ssl_tcn_v1_0_0",
+  "evaluation_timestamp": "2026-11-02T15:24:39Z",
+  "validation_set": {
+    "overall": {
+      "num_windows": 83,
+      "total_valid_observations": 5878,
+      "reconstruction_mse_normalized": 0.15634,
+      "reconstruction_mae_normalized": 0.207582,
+      "reconstruction_mse_celsius": 0.052068,
+      "reconstruction_mae_celsius": 0.119795,
+      "per_sensor": {
+        "sensor_1": {
+          "valid_points": 2482,
+          "mse_normalized": 0.077837,
+          "mse_celsius": 0.025923,
+          "mae_celsius": 0.086533
+        },
+        "sensor_2": {
+          "valid_points": 2466,
+          "mse_normalized": 0.146654,
+          "mse_celsius": 0.048842,
+          "mae_celsius": 0.112052
+        },
+        "sensor_3": {
+          "valid_points": 930,
+          "mse_normalized": 0.391535,
+          "mse_celsius": 0.130399,
+          "mae_celsius": 0.2291
+        }
+      },
+      "error_distribution_normalized": {
+        "mean": 0.16013824939727783,
+        "median": 0.01006648875772953,
+        "std": 0.5354714393615723,
+        "p95": 0.5888878703117371,
+        "max": 3.452427625656128
+      }
+    },
+    "three_sensor": {
+      "num_windows": 31,
+      "total_valid_observations": 2790,
+      "reconstruction_mse_normalized": 0.190337,
+      "reconstruction_mae_normalized": 0.30675,
+      "reconstruction_mse_celsius": 0.063391,
+      "reconstruction_mae_celsius": 0.177026,
+      "per_sensor": {
+        "sensor_1": {
+          "valid_points": 930,
+          "mse_normalized": 0.089087,
+          "mse_celsius": 0.02967,
+          "mae_celsius": 0.148623
+        },
+        "sensor_2": {
+          "valid_points": 930,
+          "mse_normalized": 0.09039,
+          "mse_celsius": 0.030104,
+          "mae_celsius": 0.153354
+        },
+        "sensor_3": {
+          "valid_points": 930,
+          "mse_normalized": 0.391535,
+          "mse_celsius": 0.130399,
+          "mae_celsius": 0.2291
+        }
+      },
+      "error_distribution_normalized": {
+        "mean": 0.1903374344110489,
+        "median": 0.0697823092341423,
+        "std": 0.3388698995113373,
+        "p95": 0.9025629758834839,
+        "max": 1.5946558713912964
+      }
+    },
+    "two_sensor": {
+      "num_windows": 52,
+      "total_valid_observations": 3088,
+      "reconstruction_mse_normalized": 0.125624,
+      "reconstruction_mae_normalized": 0.117983,
+      "reconstruction_mse_celsius": 0.041838,
+      "reconstruction_mae_celsius": 0.068088,
+      "per_sensor": {
+        "sensor_1": {
+          "valid_points": 1552,
+          "mse_normalized": 0.071097,
+          "mse_celsius": 0.023678,
+          "mae_celsius": 0.049327
+        },
+        "sensor_2": {
+          "valid_points": 1536,
+          "mse_normalized": 0.180719,
+          "mse_celsius": 0.060188,
+          "mae_celsius": 0.087045
+        },
+        "sensor_3": {
+          "valid_points": 0,
+          "status": "absent_in_mode"
+        }
+      },
+      "error_distribution_normalized": {
+        "mean": 0.1421348750591278,
+        "median": 0.0023052445612847805,
+        "std": 0.6231683492660522,
+        "p95": 0.235741525888443,
+        "max": 3.452427625656128
+      }
+    },
+    "latent_representations": {
+      "dimension": 16,
+      "dimension_variances": [
+        0.0533,
+        0.329563,
+        0.833677,
+        0.21692,
+        0.711903,
+        0.047104,
+        0.220793,
+        1.259001,
+        1.699909,
+        0.535242,
+        2.042886,
+        0.322199,
+        0.344433,
+        0.472201,
+        0.229886,
+        0.802318
+      ],
+      "dimension_means": [
+        0.184628,
+        0.395507,
+        -0.536058,
+        0.204218,
+        0.060252,
+        -0.027799,
+        0.232132,
+        0.485516,
+        0.753832,
+        -0.004786,
+        0.661674,
+        -0.165975,
+        0.463933,
+        0.226981,
+        -0.468507,
+        0.336742
+      ]
+    },
+    "cpu_latency": {
+      "runs": 200,
+      "p50_latency_ms": 1.7648,
+      "p95_latency_ms": 2.189,
+      "p99_latency_ms": 3.253,
+      "mean_latency_ms": 1.8052
+    }
+  },
+  "pca_d16_comparison": {
+    "pca_d16_baseline": {
+      "three_sensor_val_mse": 0.000655,
+      "two_sensor_val_mse": 5.017004,
+      "three_sensor_test_mse_unmasked": 1.373578,
+      "three_sensor_test_mse_clean": 0.000202,
+      "two_sensor_test_mse": 0.000551,
+      "transform_latency_ms": 0.0037
+    },
+    "ssl_tcn_autoencoder": {
+      "three_sensor_val_mse_normalized": 0.190337,
+      "three_sensor_val_mse_celsius": 0.063391,
+      "two_sensor_val_mse_normalized": 0.125624,
+      "two_sensor_val_mse_celsius": 0.041838,
+      "all_val_mse_normalized": 0.15634,
+      "inference_latency_p50_ms": 1.7648
+    }
+  },
+  "held_out_test_set": {
+    "overall": {
+      "num_windows": 79,
+      "total_valid_observations": 5545,
+      "reconstruction_mse_normalized": 0.015379,
+      "reconstruction_mae_normalized": 0.082337,
+      "reconstruction_mse_celsius": 0.005122,
+      "reconstruction_mae_celsius": 0.047517,
+      "per_sensor": {
+        "sensor_1": {
+          "valid_points": 2369,
+          "mse_normalized": 0.017833,
+          "mse_celsius": 0.005939,
+          "mae_celsius": 0.049427
+        },
+        "sensor_2": {
+          "valid_points": 2370,
+          "mse_normalized": 0.009472,
+          "mse_celsius": 0.003155,
+          "mae_celsius": 0.043256
+        },
+        "sensor_3": {
+          "valid_points": 806,
+          "mse_normalized": 0.025531,
+          "mse_celsius": 0.008503,
+          "mae_celsius": 0.054432
+        }
+      },
+      "error_distribution_normalized": {
+        "mean": 0.014057674445211887,
+        "median": 0.006114738527685404,
+        "std": 0.04193301126360893,
+        "p95": 0.03777299448847771,
+        "max": 0.3717096745967865
+      }
+    },
+    "three_sensor": {
+      "num_windows": 27,
+      "total_valid_observations": 2425,
+      "reconstruction_mse_normalized": 0.024593,
+      "reconstruction_mae_normalized": 0.101543,
+      "reconstruction_mse_celsius": 0.008191,
+      "reconstruction_mae_celsius": 0.0586,
+      "per_sensor": {
+        "sensor_1": {
+          "valid_points": 809,
+          "mse_normalized": 0.041094,
+          "mse_celsius": 0.013686,
+          "mae_celsius": 0.082701
+        },
+        "sensor_2": {
+          "valid_points": 810,
+          "mse_normalized": 0.007179,
+          "mse_celsius": 0.002391,
+          "mae_celsius": 0.038676
+        },
+        "sensor_3": {
+          "valid_points": 806,
+          "mse_normalized": 0.025531,
+          "mse_celsius": 0.008503,
+          "mae_celsius": 0.054432
+        }
+      },
+      "error_distribution_normalized": {
+        "mean": 0.025307465344667435,
+        "median": 0.008769422769546509,
+        "std": 0.06858452409505844,
+        "p95": 0.035094913095235825,
+        "max": 0.3717097043991089
+      }
+    },
+    "two_sensor": {
+      "num_windows": 52,
+      "total_valid_observations": 3120,
+      "reconstruction_mse_normalized": 0.008216,
+      "reconstruction_mae_normalized": 0.06741,
+      "reconstruction_mse_celsius": 0.002736,
+      "reconstruction_mae_celsius": 0.038902,
+      "per_sensor": {
+        "sensor_1": {
+          "valid_points": 1560,
+          "mse_normalized": 0.00577,
+          "mse_celsius": 0.001922,
+          "mae_celsius": 0.032171
+        },
+        "sensor_2": {
+          "valid_points": 1560,
+          "mse_normalized": 0.010663,
+          "mse_celsius": 0.003551,
+          "mae_celsius": 0.045634
+        },
+        "sensor_3": {
+          "valid_points": 0,
+          "status": "absent_in_mode"
+        }
+      },
+      "error_distribution_normalized": {
+        "mean": 0.008216436952352524,
+        "median": 0.005614724941551685,
+        "std": 0.011365389451384544,
+        "p95": 0.02942666783928871,
+        "max": 0.057146891951560974
+      }
+    }
+  }
+}

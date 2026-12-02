@@ -92,6 +92,7 @@
   --chart-axis: #657180;
   --chart-sensor1: #52C7A0;
   --chart-sensor2: #64B5F6;
+  --chart-sensor3: #BA68C8;
   --chart-diff: #E9B84D;
 }
 
@@ -150,6 +151,7 @@
   --chart-axis: #718096;
   --chart-sensor1: #167A59;
   --chart-sensor2: #1976D2;
+  --chart-sensor3: #8E24AA;
   --chart-diff: #B26A00;
 }
 

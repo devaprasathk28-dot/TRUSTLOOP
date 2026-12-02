@@ -1,0 +1,18 @@
+{
+  "version": "ssl_tcn_d8_derivative_v1_0_0",
+  "created_at": "2026-11-02T16:57:19Z",
+  "files": {
+    "best_checkpoint.pt": {
+      "size_bytes": 150769,
+      "sha256": "8d8104265601b06de2c4104d5babb1e31519bde99d2c5e6fdecd1e84d74b22fe"
+    },
+    "config.json": {
+      "size_bytes": 515,
+      "sha256": "b40c7153347e4d42758644d79baa8e9a20c608a57f5b5148557b84760e78ea1a"
+    },
+    "history.json": {
+      "size_bytes": 10603,
+      "sha256": "42d7a13963b6fdc8e57ca9e94c8fc3b57ef9aa71eb25f58f032e3cd49931cd6b"
+    }
+  }
+}

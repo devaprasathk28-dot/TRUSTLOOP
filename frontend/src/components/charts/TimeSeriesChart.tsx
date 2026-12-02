@@ -42,7 +42,9 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
   // Extract valid temperatures for Y scale
   const validS1 = data.filter((d) => d.sensor_1_c !== null && d.sensor_1_c !== undefined).map((d) => d.sensor_1_c as number);
   const validS2 = data.filter((d) => d.sensor_2_c !== null && d.sensor_2_c !== undefined).map((d) => d.sensor_2_c as number);
-  const allTemps = [...validS1, ...validS2];
+  const validS3 = data.filter((d) => d.sensor_3_c !== null && d.sensor_3_c !== undefined).map((d) => d.sensor_3_c as number);
+  const allTemps = [...validS1, ...validS2, ...validS3];
+  const hasSensor3 = validS3.length > 0;
 
   const minTemp = allTemps.length > 0 ? Math.floor(Math.min(...allTemps) - 1) : 20;
   const maxTemp = allTemps.length > 0 ? Math.ceil(Math.max(...allTemps) + 1) : 35;
@@ -81,15 +83,18 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
 
   let s1Path = '';
   let s2Path = '';
+  let s3Path = '';
   let diffPath = '';
   let s1InSegment = false;
   let s2InSegment = false;
+  let s3InSegment = false;
   let diffInSegment = false;
 
   data.forEach((d, i) => {
     const x = getX(i);
     const y1 = getY(d.sensor_1_c);
     const y2 = getY(d.sensor_2_c);
+    const y3 = getY(d.sensor_3_c);
     const yDiff = displayDiff && d.temp_diff_c !== null && d.temp_diff_c !== undefined
       ? getY(minTemp + Math.min(d.temp_diff_c, tempRange))
       : null;
@@ -127,6 +132,7 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
       // Force break paths across gap
       s1InSegment = false;
       s2InSegment = false;
+      s3InSegment = false;
       diffInSegment = false;
     }
 
@@ -152,6 +158,18 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
       }
     } else {
       s2InSegment = false;
+    }
+
+    // Build Sensor 3 path
+    if (y3 !== null) {
+      if (!s3InSegment) {
+        s3Path += `M ${x.toFixed(1)} ${y3.toFixed(1)} `;
+        s3InSegment = true;
+      } else {
+        s3Path += `L ${x.toFixed(1)} ${y3.toFixed(1)} `;
+      }
+    } else {
+      s3InSegment = false;
     }
 
     // Build Differential ΔT path
@@ -286,6 +304,23 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
               Sensor 2 (DS18B20)
             </span>
           </div>
+
+          {/* S3 Legend */}
+          {hasSensor3 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span
+                style={{
+                  width: '14px',
+                  height: '3px',
+                  backgroundColor: 'var(--chart-sensor3)',
+                  borderRadius: '1px',
+                }}
+              />
+              <span style={{ fontSize: 'var(--text-xs)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Sensor 3 (DS18B20)
+              </span>
+            </div>
+          )}
 
           {/* Differential Delta T Toggle */}
           <button
@@ -489,11 +524,24 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
             strokeLinejoin="round"
           />
 
+          {/* Sensor 3 line */}
+          {hasSensor3 && s3Path && (
+            <path
+              d={s3Path}
+              fill="none"
+              stroke="var(--chart-sensor3)"
+              strokeWidth="2.25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+
           {/* Discrete Sample Dots on Valid Points */}
           {data.map((d, i) => {
             const x = getX(i);
             const y1 = getY(d.sensor_1_c);
             const y2 = getY(d.sensor_2_c);
+            const y3 = getY(d.sensor_3_c);
 
             return (
               <g key={`pts-${i}`}>
@@ -513,6 +561,16 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
                     cy={y2}
                     r={isSparse ? 4.5 : 2.5}
                     fill="var(--chart-sensor2)"
+                    stroke="var(--surface)"
+                    strokeWidth="1"
+                  />
+                )}
+                {y3 !== null && (
+                  <circle
+                    cx={x}
+                    cy={y3}
+                    r={isSparse ? 4.5 : 2.5}
+                    fill="var(--chart-sensor3)"
                     stroke="var(--surface)"
                     strokeWidth="1"
                   />
@@ -575,6 +633,16 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
                   strokeWidth="2"
                 />
               )}
+              {data[hoverIndex].sensor_3_c !== null && data[hoverIndex].sensor_3_c !== undefined && (
+                <circle
+                  cx={getX(hoverIndex)}
+                  cy={getY(data[hoverIndex].sensor_3_c) as number}
+                  r="5"
+                  fill="var(--chart-sensor3)"
+                  stroke="var(--surface)"
+                  strokeWidth="2"
+                />
+              )}
             </g>
           )}
         </svg>
@@ -619,13 +687,18 @@ export const TimeSeriesChart: React.FC<TimeSeriesChartProps> = ({
               {` (${new Date(hoveredPoint.received_at).toISOString().slice(11, 23)} UTC)`}
             </div>
 
-            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '4px', marginTop: '2px', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ borderTop: '1px solid var(--border)', paddingTop: '4px', marginTop: '2px', display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'space-between' }}>
               <span style={{ color: 'var(--chart-sensor1)', fontWeight: 600 }}>
                 S1: {hoveredPoint.sensor_1_c !== null ? `${hoveredPoint.sensor_1_c.toFixed(2)}°C` : 'N/A'}
               </span>
               <span style={{ color: 'var(--chart-sensor2)', fontWeight: 600 }}>
                 S2: {hoveredPoint.sensor_2_c !== null ? `${hoveredPoint.sensor_2_c.toFixed(2)}°C` : 'N/A'}
               </span>
+              {hoveredPoint.sensor_3_c !== null && hoveredPoint.sensor_3_c !== undefined && (
+                <span style={{ color: 'var(--chart-sensor3)', fontWeight: 600 }}>
+                  S3: {`${hoveredPoint.sensor_3_c.toFixed(2)}°C`}
+                </span>
+              )}
               <span style={{ color: 'var(--chart-diff)', fontWeight: 600 }}>
                 ΔT: {hoveredPoint.temp_diff_c !== null ? `${hoveredPoint.temp_diff_c.toFixed(2)}°C` : 'N/A'}
               </span>

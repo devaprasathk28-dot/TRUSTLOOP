@@ -1,0 +1,971 @@
+{
+  "overall_test": {
+    "Rep A (Engineered)": {
+      "accuracy": 0.7583,
+      "macro_f1": 0.7557,
+      "weighted_f1": 0.7557,
+      "false_positive_rate": 0.1667,
+      "false_negative_rate": 0.1042,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.2083,
+      "false_real_event_rate": 0.1042,
+      "brier_score": 0.31,
+      "expected_calibration_error": 0.1166,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.9091,
+          "recall": 0.4167,
+          "support": 24
+        },
+        "REAL_EVENT": {
+          "precision": 0.4706,
+          "recall": 0.6667,
+          "support": 24
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.8571,
+          "recall": 1.0,
+          "support": 24
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.76,
+          "recall": 0.7917,
+          "support": 24
+        },
+        "UNCERTAIN": {
+          "precision": 1.0,
+          "recall": 0.9167,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          10,
+          13,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          16,
+          1,
+          6,
+          0
+        ],
+        [
+          0,
+          0,
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          5,
+          0,
+          19,
+          0
+        ],
+        [
+          0,
+          0,
+          2,
+          0,
+          22
+        ]
+      ],
+      "dimensions": 43,
+      "train_duration_s": 1.833
+    },
+    "Rep B (PCA)": {
+      "accuracy": 0.7833,
+      "macro_f1": 0.7855,
+      "weighted_f1": 0.7855,
+      "false_positive_rate": 0.1042,
+      "false_negative_rate": 0.1458,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.2917,
+      "false_real_event_rate": 0.1458,
+      "brier_score": 0.3354,
+      "expected_calibration_error": 0.1062,
+      "per_class": {
+        "NORMAL": {
+          "precision": 1.0,
+          "recall": 0.875,
+          "support": 24
+        },
+        "REAL_EVENT": {
+          "precision": 0.5938,
+          "recall": 0.7917,
+          "support": 24
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.96,
+          "recall": 1.0,
+          "support": 24
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.6522,
+          "recall": 0.625,
+          "support": 24
+        },
+        "UNCERTAIN": {
+          "precision": 0.7895,
+          "recall": 0.625,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          21,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          19,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          0,
+          24,
+          0,
+          0
+        ],
+        [
+          0,
+          7,
+          1,
+          15,
+          1
+        ],
+        [
+          0,
+          6,
+          0,
+          3,
+          15
+        ]
+      ],
+      "dimensions": 16,
+      "train_duration_s": 1.823
+    },
+    "Rep C (TCN-D16)": {
+      "accuracy": 0.6083,
+      "macro_f1": 0.613,
+      "weighted_f1": 0.613,
+      "false_positive_rate": 0.3125,
+      "false_negative_rate": 0.2083,
+      "missed_sensor_fault_rate": 0.0833,
+      "missed_network_fault_rate": 0.3333,
+      "false_real_event_rate": 0.125,
+      "brier_score": 0.5147,
+      "expected_calibration_error": 0.0655,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.7727,
+          "recall": 0.7083,
+          "support": 24
+        },
+        "REAL_EVENT": {
+          "precision": 0.4643,
+          "recall": 0.5417,
+          "support": 24
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.6923,
+          "recall": 0.75,
+          "support": 24
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.4483,
+          "recall": 0.5417,
+          "support": 24
+        },
+        "UNCERTAIN": {
+          "precision": 0.8,
+          "recall": 0.5,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          17,
+          1,
+          1,
+          5,
+          0
+        ],
+        [
+          1,
+          13,
+          3,
+          6,
+          1
+        ],
+        [
+          0,
+          2,
+          18,
+          3,
+          1
+        ],
+        [
+          4,
+          4,
+          2,
+          13,
+          1
+        ],
+        [
+          0,
+          8,
+          2,
+          2,
+          12
+        ]
+      ],
+      "dimensions": 16,
+      "train_duration_s": 1.562
+    },
+    "Rep D (Original TCN-D8)": {
+      "accuracy": 0.575,
+      "macro_f1": 0.5711,
+      "weighted_f1": 0.5711,
+      "false_positive_rate": 0.3333,
+      "false_negative_rate": 0.1667,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.3333,
+      "false_real_event_rate": 0.0833,
+      "brier_score": 0.5629,
+      "expected_calibration_error": 0.0594,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.7,
+          "recall": 0.5833,
+          "support": 24
+        },
+        "REAL_EVENT": {
+          "precision": 0.4231,
+          "recall": 0.4583,
+          "support": 24
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.7241,
+          "recall": 0.875,
+          "support": 24
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.4375,
+          "recall": 0.5833,
+          "support": 24
+        },
+        "UNCERTAIN": {
+          "precision": 0.6923,
+          "recall": 0.375,
+          "support": 24
+        }
+      },
+      "confusion_matrix": [
+        [
+          14,
+          3,
+          2,
+          5,
+          0
+        ],
+        [
+          1,
+          11,
+          3,
+          6,
+          3
+        ],
+        [
+          0,
+          0,
+          21,
+          3,
+          0
+        ],
+        [
+          4,
+          4,
+          1,
+          14,
+          1
+        ],
+        [
+          1,
+          8,
+          2,
+          4,
+          9
+        ]
+      ],
+      "dimensions": 8,
+      "train_duration_s": 1.338
+    }
+  },
+  "three_sensor_test": {
+    "Rep A (Engineered)": {
+      "accuracy": 0.7,
+      "macro_f1": 0.6883,
+      "weighted_f1": 0.6883,
+      "false_positive_rate": 0.2083,
+      "false_negative_rate": 0.125,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.25,
+      "false_real_event_rate": 0.125,
+      "brier_score": 0.3447,
+      "expected_calibration_error": 0.1049,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.75,
+          "recall": 0.25,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.3889,
+          "recall": 0.5833,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.8571,
+          "recall": 1.0,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.6923,
+          "recall": 0.75,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 1.0,
+          "recall": 0.9167,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          3,
+          8,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          7,
+          0,
+          4,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          11
+        ]
+      ]
+    },
+    "Rep B (PCA)": {
+      "accuracy": 0.8833,
+      "macro_f1": 0.882,
+      "weighted_f1": 0.882,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.125,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.25,
+      "false_real_event_rate": 0.125,
+      "brier_score": 0.271,
+      "expected_calibration_error": 0.1987,
+      "per_class": {
+        "NORMAL": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.7059,
+          "recall": 1.0,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.8182,
+          "recall": 0.75,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 1.0,
+          "recall": 0.6667,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          12,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          9,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          2,
+          8
+        ]
+      ]
+    },
+    "Rep C (TCN-D16)": {
+      "accuracy": 0.6,
+      "macro_f1": 0.6043,
+      "weighted_f1": 0.6043,
+      "false_positive_rate": 0.2917,
+      "false_negative_rate": 0.1667,
+      "missed_sensor_fault_rate": 0.1667,
+      "missed_network_fault_rate": 0.1667,
+      "false_real_event_rate": 0.125,
+      "brier_score": 0.5686,
+      "expected_calibration_error": 0.1202,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.8889,
+          "recall": 0.6667,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.4706,
+          "recall": 0.6667,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.6667,
+          "recall": 0.5,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.4737,
+          "recall": 0.75,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 0.8333,
+          "recall": 0.4167,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          8,
+          1,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          8,
+          1,
+          3,
+          0
+        ],
+        [
+          0,
+          2,
+          6,
+          3,
+          1
+        ],
+        [
+          1,
+          1,
+          1,
+          9,
+          0
+        ],
+        [
+          0,
+          5,
+          1,
+          1,
+          5
+        ]
+      ]
+    },
+    "Rep D (Original TCN-D8)": {
+      "accuracy": 0.55,
+      "macro_f1": 0.5405,
+      "weighted_f1": 0.5405,
+      "false_positive_rate": 0.3333,
+      "false_negative_rate": 0.1667,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.3333,
+      "false_real_event_rate": 0.125,
+      "brier_score": 0.602,
+      "expected_calibration_error": 0.1115,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.8571,
+          "recall": 0.5,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.3529,
+          "recall": 0.5,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.6875,
+          "recall": 0.9167,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.4667,
+          "recall": 0.5833,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 0.6,
+          "recall": 0.25,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          6,
+          2,
+          2,
+          2,
+          0
+        ],
+        [
+          0,
+          6,
+          1,
+          3,
+          2
+        ],
+        [
+          0,
+          0,
+          11,
+          1,
+          0
+        ],
+        [
+          1,
+          3,
+          1,
+          7,
+          0
+        ],
+        [
+          0,
+          6,
+          1,
+          2,
+          3
+        ]
+      ]
+    }
+  },
+  "two_sensor_test": {
+    "Rep A (Engineered)": {
+      "accuracy": 0.8167,
+      "macro_f1": 0.8185,
+      "weighted_f1": 0.8185,
+      "false_positive_rate": 0.125,
+      "false_negative_rate": 0.0833,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.1667,
+      "false_real_event_rate": 0.0833,
+      "brier_score": 0.2753,
+      "expected_calibration_error": 0.1356,
+      "per_class": {
+        "NORMAL": {
+          "precision": 1.0,
+          "recall": 0.5833,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.5625,
+          "recall": 0.75,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.8571,
+          "recall": 1.0,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.8333,
+          "recall": 0.8333,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 1.0,
+          "recall": 0.9167,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          7,
+          5,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          9,
+          1,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          10,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          11
+        ]
+      ]
+    },
+    "Rep B (PCA)": {
+      "accuracy": 0.6833,
+      "macro_f1": 0.6889,
+      "weighted_f1": 0.6889,
+      "false_positive_rate": 0.2083,
+      "false_negative_rate": 0.1667,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.3333,
+      "false_real_event_rate": 0.1667,
+      "brier_score": 0.3997,
+      "expected_calibration_error": 0.0893,
+      "per_class": {
+        "NORMAL": {
+          "precision": 1.0,
+          "recall": 0.75,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.4667,
+          "recall": 0.5833,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.9231,
+          "recall": 1.0,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.5,
+          "recall": 0.5,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 0.6364,
+          "recall": 0.5833,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          7,
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          4,
+          1,
+          6,
+          1
+        ],
+        [
+          0,
+          4,
+          0,
+          1,
+          7
+        ]
+      ]
+    },
+    "Rep C (TCN-D16)": {
+      "accuracy": 0.6167,
+      "macro_f1": 0.6025,
+      "weighted_f1": 0.6025,
+      "false_positive_rate": 0.3333,
+      "false_negative_rate": 0.25,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.5,
+      "false_real_event_rate": 0.125,
+      "brier_score": 0.4609,
+      "expected_calibration_error": 0.0962,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.6923,
+          "recall": 0.75,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.4545,
+          "recall": 0.4167,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.7059,
+          "recall": 1.0,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.4,
+          "recall": 0.3333,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 0.7778,
+          "recall": 0.5833,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          9,
+          0,
+          1,
+          2,
+          0
+        ],
+        [
+          1,
+          5,
+          2,
+          3,
+          1
+        ],
+        [
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          3,
+          3,
+          1,
+          4,
+          1
+        ],
+        [
+          0,
+          3,
+          1,
+          1,
+          7
+        ]
+      ]
+    },
+    "Rep D (Original TCN-D8)": {
+      "accuracy": 0.6,
+      "macro_f1": 0.5998,
+      "weighted_f1": 0.5998,
+      "false_positive_rate": 0.3333,
+      "false_negative_rate": 0.1667,
+      "missed_sensor_fault_rate": 0.0,
+      "missed_network_fault_rate": 0.3333,
+      "false_real_event_rate": 0.0417,
+      "brier_score": 0.5239,
+      "expected_calibration_error": 0.0734,
+      "per_class": {
+        "NORMAL": {
+          "precision": 0.6154,
+          "recall": 0.6667,
+          "support": 12
+        },
+        "REAL_EVENT": {
+          "precision": 0.5556,
+          "recall": 0.4167,
+          "support": 12
+        },
+        "SENSOR_FAULT": {
+          "precision": 0.7692,
+          "recall": 0.8333,
+          "support": 12
+        },
+        "NETWORK_FAULT": {
+          "precision": 0.4118,
+          "recall": 0.5833,
+          "support": 12
+        },
+        "UNCERTAIN": {
+          "precision": 0.75,
+          "recall": 0.5,
+          "support": 12
+        }
+      },
+      "confusion_matrix": [
+        [
+          8,
+          1,
+          0,
+          3,
+          0
+        ],
+        [
+          1,
+          5,
+          2,
+          3,
+          1
+        ],
+        [
+          0,
+          0,
+          10,
+          2,
+          0
+        ],
+        [
+          3,
+          1,
+          0,
+          7,
+          1
+        ],
+        [
+          1,
+          2,
+          1,
+          2,
+          6
+        ]
+      ]
+    }
+  },
+  "bootstrap_ci": {
+    "Rep A (Engineered)": {
+      "accuracy_ci_95": [
+        0.675,
+        0.825
+      ],
+      "macro_f1_ci_95": [
+        0.6795,
+        0.8176
+      ]
+    },
+    "Rep B (PCA)": {
+      "accuracy_ci_95": [
+        0.7167,
+        0.8583
+      ],
+      "macro_f1_ci_95": [
+        0.7131,
+        0.8573
+      ]
+    },
+    "Rep C (TCN-D16)": {
+      "accuracy_ci_95": [
+        0.5167,
+        0.696
+      ],
+      "macro_f1_ci_95": [
+        0.5198,
+        0.6927
+      ]
+    },
+    "Rep D (Original TCN-D8)": {
+      "accuracy_ci_95": [
+        0.5,
+        0.6583
+      ],
+      "macro_f1_ci_95": [
+        0.4873,
+        0.6521
+      ]
+    }
+  },
+  "models": {}
+}

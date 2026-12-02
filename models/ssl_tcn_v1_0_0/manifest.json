@@ -1,0 +1,30 @@
+{
+  "version": "ssl_tcn_v1_0_0",
+  "created_at": "2026-11-02T15:24:39Z",
+  "files": {
+    "best_checkpoint.pt": {
+      "size_bytes": 170461,
+      "sha256": "aed22dc19f7721740b5c303ea080567eb0a6bb0d3bc5f7187f05dcf8d2e19563"
+    },
+    "config.json": {
+      "size_bytes": 714,
+      "sha256": "1054d62bf8a05da05567f99df583f24d452ed04a576579935f921a41bbd880c5"
+    },
+    "history.json": {
+      "size_bytes": 6070,
+      "sha256": "91f8c9e077ad93e42e4224e3d98ae49fa2bb396b3d943bfebc4c696542520754"
+    },
+    "validation_metrics.json": {
+      "size_bytes": 8119,
+      "sha256": "3b871bd6b4f08e9e00ca88279609ac2aed69bc709ff6801658e5cb9a677128a9"
+    },
+    "train_ssl_tcn.py": {
+      "size_bytes": 12584,
+      "sha256": "bba2cfede810fe6a3f90f9a0a8bc47337b4ad11c063f9d4ca04407d80f08d274"
+    },
+    "eval_ssl_tcn.py": {
+      "size_bytes": 12886,
+      "sha256": "75fa3f1eb4314c1be4bc1ffc220d090739dbf923cda46ab15da3dab6e9b89f54"
+    }
+  }
+}

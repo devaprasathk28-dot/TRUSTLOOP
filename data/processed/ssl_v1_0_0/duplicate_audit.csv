@@ -1,0 +1,10 @@
+row_id,sequence_number,uptime_ms,received_at,session_id,s1_c,s2_c,s3_c,s1_valid,s2_valid,s3_valid,payload_match,cause_analysis,handling_decision
+2455,1,500,2026-10-24T06:42:04.636363+00:00,9,24.62,24.63,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+2468,1,500,2026-10-24T06:43:46.354004+00:00,16,24.58,24.68,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+2457,1,2000,2026-10-24T06:42:37.438109+00:00,10,24.64,24.7,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+2458,1,2000,2026-10-24T06:42:50.508823+00:00,11,24.57,29.98,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+2459,1,2000,2026-10-24T06:43:02.345052+00:00,12,25.0,24.77,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+2460,1,2000,2026-10-24T06:43:10.116706+00:00,13,24.58,24.64,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+2461,1,2000,2026-10-24T06:43:21.519362+00:00,14,24.48,24.4,nan,1,1,,False,Test harness synthetic injection with hardcoded seq/uptime targeting node-01,Exclude from qualifying continuous sessions (< 30 samples)
+13979,6,26830,2026-10-24T15:49:39.281934+00:00,23,29.0,29.25,nan,1,1,,False,Coincidental sequence/uptime collision across two separate physical reboot sessions (17 mins apart),Retain in respective disjoint physical sessions (no within-session duplicate)
+14183,6,26830,2026-10-24T16:06:17.331319+00:00,24,29.31,29.5,nan,1,1,,False,Coincidental sequence/uptime collision across two separate physical reboot sessions (17 mins apart),Retain in respective disjoint physical sessions (no within-session duplicate)

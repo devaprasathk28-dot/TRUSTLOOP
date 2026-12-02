@@ -1,0 +1,210 @@
+{
+  "report_name": "TRUSTLOOP Unsupervised Anomaly Detection Benchmark",
+  "report_version": "1.0.0",
+  "benchmark_tag": "v1_0_0",
+  "timestamp_utc": "2026-10-26T17:30:22.407455+00:00",
+  "duration_seconds": 78.84,
+  "evaluation_configuration": {
+    "base_seed": 42,
+    "total_test_samples": 1200,
+    "standard_held_out_samples": 450,
+    "novel_challenge_samples": 750,
+    "anomaly_threshold": 0.5
+  },
+  "comparative_metrics": {
+    "isolation_forest": {
+      "sample_count": 1200,
+      "true_positives": 491,
+      "false_positives": 21,
+      "false_negatives": 346,
+      "true_negatives": 342,
+      "precision": 0.959,
+      "recall_detection_rate": 0.5866,
+      "f1_score": 0.7279,
+      "false_alarm_rate": 0.0579,
+      "latency_p50_ms": 6.396,
+      "latency_p95_ms": 9.392,
+      "latency_p99_ms": 12.357,
+      "throughput_samples_per_sec": 145.5
+    },
+    "statistical_baseline": {
+      "sample_count": 1200,
+      "true_positives": 785,
+      "false_positives": 184,
+      "false_negatives": 52,
+      "true_negatives": 179,
+      "precision": 0.8101,
+      "recall_detection_rate": 0.9379,
+      "f1_score": 0.8693,
+      "false_alarm_rate": 0.5069,
+      "latency_p50_ms": 0.045,
+      "latency_p95_ms": 0.063,
+      "latency_p99_ms": 0.103,
+      "throughput_samples_per_sec": 20616.1
+    },
+    "supervised_random_forest": {
+      "sample_count": 1200,
+      "true_positives": 565,
+      "false_positives": 153,
+      "false_negatives": 272,
+      "true_negatives": 210,
+      "precision": 0.7869,
+      "recall_detection_rate": 0.675,
+      "f1_score": 0.7267,
+      "false_alarm_rate": 0.4215,
+      "latency_p50_ms": 55.773,
+      "latency_p95_ms": 75.518,
+      "latency_p99_ms": 103.454,
+      "throughput_samples_per_sec": 17.1
+    }
+  },
+  "split_subsets": {
+    "standard_held_out": {
+      "isolation_forest": {
+        "sample_count": 450,
+        "true_positives": 180,
+        "false_positives": 21,
+        "false_negatives": 57,
+        "true_negatives": 192,
+        "precision": 0.8955,
+        "recall_detection_rate": 0.7595,
+        "f1_score": 0.8219,
+        "false_alarm_rate": 0.0986,
+        "latency_p50_ms": 6.378,
+        "latency_p95_ms": 8.405,
+        "latency_p99_ms": 12.29,
+        "throughput_samples_per_sec": 148.1
+      },
+      "supervised_random_forest": {
+        "sample_count": 450,
+        "true_positives": 207,
+        "false_positives": 3,
+        "false_negatives": 30,
+        "true_negatives": 210,
+        "precision": 0.9857,
+        "recall_detection_rate": 0.8734,
+        "f1_score": 0.9262,
+        "false_alarm_rate": 0.0141,
+        "latency_p50_ms": 56.999,
+        "latency_p95_ms": 76.943,
+        "latency_p99_ms": 108.675,
+        "throughput_samples_per_sec": 16.7
+      }
+    },
+    "novel_unseen_challenges": {
+      "isolation_forest": {
+        "sample_count": 750,
+        "true_positives": 311,
+        "false_positives": 0,
+        "false_negatives": 289,
+        "true_negatives": 150,
+        "precision": 1.0,
+        "recall_detection_rate": 0.5183,
+        "f1_score": 0.6828,
+        "false_alarm_rate": 0.0,
+        "latency_p50_ms": 6.413,
+        "latency_p95_ms": 9.861,
+        "latency_p99_ms": 12.201,
+        "throughput_samples_per_sec": 144.0
+      },
+      "supervised_random_forest": {
+        "sample_count": 750,
+        "true_positives": 358,
+        "false_positives": 150,
+        "false_negatives": 242,
+        "true_negatives": 0,
+        "precision": 0.7047,
+        "recall_detection_rate": 0.5967,
+        "f1_score": 0.6462,
+        "false_alarm_rate": 1.0,
+        "latency_p50_ms": 54.791,
+        "latency_p95_ms": 73.222,
+        "latency_p99_ms": 97.563,
+        "throughput_samples_per_sec": 17.3
+      }
+    }
+  },
+  "scenario_breakdown": {
+    "ERRATIC_SENSOR_NOISE": {
+      "sample_count": 150,
+      "is_anomalous_ground_truth": true,
+      "iforest_flagged_count": 111,
+      "iforest_flagged_rate": 0.74,
+      "supervised_rf_flagged_count": 129,
+      "supervised_rf_flagged_rate": 0.86
+    },
+    "HIGH_AMBIENT_VALID_OPERATION": {
+      "sample_count": 150,
+      "is_anomalous_ground_truth": false,
+      "iforest_flagged_count": 0,
+      "iforest_flagged_rate": 0.0,
+      "supervised_rf_flagged_count": 150,
+      "supervised_rf_flagged_rate": 1.0
+    },
+    "MULTI_SENSOR_DRIFT": {
+      "sample_count": 150,
+      "is_anomalous_ground_truth": true,
+      "iforest_flagged_count": 142,
+      "iforest_flagged_rate": 0.9467,
+      "supervised_rf_flagged_count": 141,
+      "supervised_rf_flagged_rate": 0.94
+    },
+    "NORMAL": {
+      "sample_count": 90,
+      "is_anomalous_ground_truth": false,
+      "iforest_flagged_count": 14,
+      "iforest_flagged_rate": 0.1556,
+      "supervised_rf_flagged_count": 1,
+      "supervised_rf_flagged_rate": 0.0111
+    },
+    "PACKET_BURST_LOSS": {
+      "sample_count": 150,
+      "is_anomalous_ground_truth": true,
+      "iforest_flagged_count": 0,
+      "iforest_flagged_rate": 0.0,
+      "supervised_rf_flagged_count": 4,
+      "supervised_rf_flagged_rate": 0.0267
+    },
+    "REAL_EVENT_STEP": {
+      "sample_count": 90,
+      "is_anomalous_ground_truth": false,
+      "iforest_flagged_count": 70,
+      "iforest_flagged_rate": 0.7778,
+      "supervised_rf_flagged_count": 67,
+      "supervised_rf_flagged_rate": 0.7444
+    },
+    "SENSOR_FAULT_DRIFT": {
+      "sample_count": 90,
+      "is_anomalous_ground_truth": false,
+      "iforest_flagged_count": 65,
+      "iforest_flagged_rate": 0.7222,
+      "supervised_rf_flagged_count": 64,
+      "supervised_rf_flagged_rate": 0.7111
+    },
+    "SENSOR_FAULT_FLATLINE": {
+      "sample_count": 90,
+      "is_anomalous_ground_truth": false,
+      "iforest_flagged_count": 8,
+      "iforest_flagged_rate": 0.0889,
+      "supervised_rf_flagged_count": 29,
+      "supervised_rf_flagged_rate": 0.3222
+    },
+    "SENSOR_FAULT_SPIKE": {
+      "sample_count": 90,
+      "is_anomalous_ground_truth": false,
+      "iforest_flagged_count": 44,
+      "iforest_flagged_rate": 0.4889,
+      "supervised_rf_flagged_count": 49,
+      "supervised_rf_flagged_rate": 0.5444
+    },
+    "SUBTLE_INTERMITTENT_SPIKES": {
+      "sample_count": 150,
+      "is_anomalous_ground_truth": true,
+      "iforest_flagged_count": 58,
+      "iforest_flagged_rate": 0.3867,
+      "supervised_rf_flagged_count": 84,
+      "supervised_rf_flagged_rate": 0.56
+    }
+  },
+  "scientific_disclaimer": "Unsupervised anomaly detection evaluated on synthetic multi-sensor scenarios including simulated novel dynamics. Results demonstrate algorithmic separation against controlled synthetic baselines and do NOT represent validated real-world novelty detection or empirical field performance."
+}

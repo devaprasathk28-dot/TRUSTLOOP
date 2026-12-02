@@ -38,6 +38,7 @@ class Decision(str, Enum):
     NORMAL = "NORMAL"
     REAL_EVENT = "REAL EVENT"
     SENSOR_FAULT = "SENSOR FAULT"
+    NETWORK_FAULT = "NETWORK FAULT"
     UNCERTAIN = "UNCERTAIN"
 
 
@@ -113,6 +114,7 @@ class TelemetrySample:
     timestamp: float
     s1: Optional[float]
     s2: Optional[float]
+    s3: Optional[float] = None
 
 
 class NodeState:
@@ -136,6 +138,7 @@ class NodeState:
         timestamp: float,
         s1: Optional[float],
         s2: Optional[float],
+        s3: Optional[float] = None,
     ) -> None:
         self.history.append(
             TelemetrySample(
@@ -144,6 +147,7 @@ class NodeState:
                 timestamp=timestamp,
                 s1=s1,
                 s2=s2,
+                s3=s3,
             )
         )
         if seq is not None:
@@ -264,14 +268,20 @@ class ReliabilityEngine:
         s1_valid_flag = payload.get("sensor_1_valid")
         s2_raw = payload.get("sensor_2_c")
         s2_valid_flag = payload.get("sensor_2_valid")
+        s3_raw = payload.get("sensor_3_c")
+        s3_valid_flag = payload.get("sensor_3_valid")
+        has_sensor_3 = "sensor_3_c" in payload or "sensor_3_valid" in payload
         seq = payload.get("seq")
         uptime_ms = payload.get("uptime_ms")
 
         s1_num = float(s1_raw) if self._is_finite_number(s1_raw) else None
         s2_num = float(s2_raw) if self._is_finite_number(s2_raw) else None
+        s3_num = float(s3_raw) if self._is_finite_number(s3_raw) else None
 
         metrics["sensor_1_c"] = s1_num
         metrics["sensor_2_c"] = s2_num
+        if has_sensor_3:
+            metrics["sensor_3_c"] = s3_num
         metrics["seq"] = seq
         metrics["uptime_ms"] = uptime_ms
 
@@ -421,16 +431,28 @@ class ReliabilityEngine:
         # -------------------------------------------------------------
         s1_usable = False
         s2_usable = False
+        s3_usable = False
         sensor_fault_detected = False
 
         prev_sample = node_state.history[-1] if node_state.history else None
 
-        for i, val, flag in [
+        sensor_values = [
             (1, s1_num, s1_valid_flag),
             (2, s2_num, s2_valid_flag),
-        ]:
+        ]
+        if has_sensor_3:
+            sensor_values.append((3, s3_num, s3_valid_flag))
+
+        for i, val, flag in sensor_values:
             sensor_name = f"sensor_{i}"
-            other_val = s2_num if i == 1 else s1_num
+            sibling_values = [
+                candidate
+                for sensor_index, candidate, candidate_flag in sensor_values
+                if sensor_index != i
+                and candidate_flag is True
+                and candidate is not None
+            ]
+            other_val = min(sibling_values, key=lambda candidate: abs(candidate - val)) if sibling_values and val is not None else (sibling_values[0] if sibling_values else None)
             prev_val = getattr(prev_sample, f"s{i}") if prev_sample else None
 
             sensor_issues = []
@@ -480,8 +502,10 @@ class ReliabilityEngine:
                         if flag is True:
                             if i == 1:
                                 s1_usable = True
-                            else:
+                            elif i == 2:
                                 s2_usable = True
+                            else:
+                                s3_usable = True
 
                 # Check physical range (-55C to +125C)
                 elif not (DS18B20_MIN_TEMP_C <= val <= DS18B20_MAX_TEMP_C):
@@ -494,8 +518,10 @@ class ReliabilityEngine:
                     if flag is True:
                         if i == 1:
                             s1_usable = True
-                        else:
+                        elif i == 2:
                             s2_usable = True
+                        else:
+                            s3_usable = True
 
             passed = len(sensor_issues) == 0
             check_reason = (
@@ -517,20 +543,46 @@ class ReliabilityEngine:
                 reasons.extend(sensor_issues)
 
         # -------------------------------------------------------------
-        # 5. Sensor Agreement Check (Dual Sensor Disagreement)
+        # 5. Sensor Agreement Check (Pairwise Agreement)
         # -------------------------------------------------------------
-        diff = None
-        disagreement_detected = False
-        if s1_usable and s2_usable and s1_num is not None and s2_num is not None:
-            diff = abs(s1_num - s2_num)
-            metrics["dual_sensor_diff_c"] = round(diff, 3)
+        usable_sensors = {
+            1: s1_num if s1_usable else None,
+            2: s2_num if s2_usable else None,
+            3: s3_num if has_sensor_3 and s3_usable else None,
+        }
+        usable_sensors = {
+            index: value for index, value in usable_sensors.items()
+            if value is not None
+        }
 
-            if diff > self.max_agreement_diff_c:
-                disagreement_detected = True
-                penalty = min(40.0, 15.0 + (diff - self.max_agreement_diff_c) * 10.0)
+        pair_differences = {}
+        for offset, (left_index, left_value) in enumerate(usable_sensors.items()):
+            for right_index, right_value in list(usable_sensors.items())[offset + 1:]:
+                pair_differences[f"sensor_{left_index}_vs_sensor_{right_index}_diff_c"] = round(
+                    abs(left_value - right_value), 3
+                )
+
+        if pair_differences:
+            metrics["sensor_pair_differences_c"] = pair_differences
+
+        disagreement_detected = any(
+            difference > self.max_agreement_diff_c
+            for difference in pair_differences.values()
+        )
+        diff = max(pair_differences.values()) if pair_differences else None
+
+        # With three sensors, use majority agreement when two sensors agree
+        # and the third diverges. Do not claim which sensor is faulty solely
+        # from disagreement; preserve uncertainty unless other evidence exists.
+        if len(usable_sensors) >= 2:
+            if disagreement_detected:
+                penalty = min(
+                    40.0,
+                    15.0 + (diff - self.max_agreement_diff_c) * 10.0,
+                )
                 reason = (
-                    f"Dual sensors disagree: delta {diff:.2f}C exceeds "
-                    f"threshold {self.max_agreement_diff_c:.2f}C"
+                    f"Usable sensors disagree: maximum pairwise delta {diff:.2f}C "
+                    f"exceeds threshold {self.max_agreement_diff_c:.2f}C"
                 )
                 checks.append(
                     DiagnosticCheck(
@@ -538,7 +590,7 @@ class ReliabilityEngine:
                         passed=False,
                         penalty=penalty,
                         reason=reason,
-                        metrics={"diff_c": round(diff, 3)},
+                        metrics=pair_differences,
                     )
                 )
                 total_penalty += penalty
@@ -549,8 +601,11 @@ class ReliabilityEngine:
                         name="sensor_agreement",
                         passed=True,
                         penalty=0.0,
-                        reason=f"Dual sensors agree within {diff:.2f}C",
-                        metrics={"diff_c": round(diff, 3)},
+                        reason=(
+                            f"{len(usable_sensors)} usable sensors agree within "
+                            f"{self.max_agreement_diff_c:.2f}C"
+                        ),
+                        metrics=pair_differences,
                     )
                 )
         else:
@@ -559,240 +614,391 @@ class ReliabilityEngine:
                     name="sensor_agreement",
                     passed=False,
                     penalty=15.0,
-                    reason="Dual sensor agreement cannot be evaluated (one or both sensors unusable)",
+                    reason="Sensor agreement cannot be evaluated: fewer than two usable sensors",
+                    metrics=pair_differences,
                 )
             )
             total_penalty += 15.0
 
-        # -------------------------------------------------------------
-        # 6. Flatline Detection (Frozen Sensor vs. Natural Equilibrium)
+        # 6. Flatline Detection (Multi-Sensor vs. Natural Equilibrium)
         # -------------------------------------------------------------
         flatline_s1 = False
         flatline_s2 = False
+        flatline_s3 = False
+        flatline_sensors = set()
 
-        if len(node_state.history) >= self.flatline_window_size - 1:
-            recent_s1 = [s.s1 for s in node_state.history if s.s1 is not None]
-            if s1_num is not None:
-                recent_s1.append(s1_num)
+        history_window = list(node_state.history)[-(self.flatline_window_size - 1):]
+        current_timestamp = received_timestamp
+        first_ts = history_window[0].timestamp if history_window else current_timestamp
+        window_duration = current_timestamp - first_ts
 
-            recent_s2 = [s.s2 for s in node_state.history if s.s2 is not None]
-            if s2_num is not None:
-                recent_s2.append(s2_num)
+        if (
+            len(history_window) + 1 >= self.flatline_window_size
+            and window_duration >= self.min_flatline_duration_s
+        ):
+            window_values = {}
 
-            first_ts = node_state.history[0].timestamp if node_state.history else received_timestamp
-            window_duration = received_timestamp - first_ts
-
-            # Flatline check requires BOTH sufficient samples AND sufficient elapsed time
-            if (
-                len(recent_s1) >= self.flatline_window_size
-                and len(recent_s2) >= self.flatline_window_size
-                and window_duration >= self.min_flatline_duration_s
+            for sensor_index, current_value in (
+                (1, s1_num if s1_usable else None),
+                (2, s2_num if s2_usable else None),
+                (3, s3_num if has_sensor_3 and s3_usable else None),
             ):
-                s1_constant = len(set(recent_s1)) == 1
-                s2_constant = len(set(recent_s2)) == 1
-                s1_span = max(recent_s1) - min(recent_s1)
-                s2_span = max(recent_s2) - min(recent_s2)
+                if current_value is None:
+                    continue
 
-                # Asymmetric flatline: One sensor is frozen while the other shows natural variation
-                if s1_constant and s2_span > 0.15:
-                    flatline_s1 = True
+                previous_values = [
+                    getattr(sample, f"s{sensor_index}")
+                    for sample in history_window
+                    if getattr(sample, f"s{sensor_index}") is not None
+                ]
+                values = previous_values + [current_value]
+
+                if len(values) >= self.flatline_window_size:
+                    window_values[sensor_index] = values
+
+            spans = {
+                index: max(values) - min(values)
+                for index, values in window_values.items()
+            }
+            constant_sensors = {
+                index for index, values in window_values.items()
+                if len(set(values)) == 1
+            }
+
+            # A sensor is considered frozen only when another available sensor
+            # shows meaningful variation; steady equilibrium alone is not a fault.
+            varying_sensors = {
+                index for index, span in spans.items() if span > 0.15
+            }
+            steady_sensors = {
+                index for index, span in spans.items() if span <= 0.15
+            }
+
+            for sensor_index in sorted(constant_sensors):
+                # When multiple sensors remain steady and in mutual agreement,
+                # they corroborate each other's steady reading. Constant agreement is
+                # evidence of concordance, not proof of individual sensor health;
+                # disagreement with a varying sensor will be assessed under sensor agreement.
+                corroborated_constant = any(
+                    other != sensor_index
+                    and other in steady_sensors
+                    and abs(window_values[sensor_index][-1] - window_values[other][-1]) <= self.max_agreement_diff_c
+                    for other in steady_sensors
+                )
+                if corroborated_constant:
+                    continue
+
+                if any(other != sensor_index for other in varying_sensors):
+                    flatline_sensors.add(sensor_index)
                     sensor_fault_detected = True
                     reason = (
-                        f"Sensor 1 frozen: constant {s1_num}C for {window_duration:.1f}s "
-                        f"while Sensor 2 exhibited natural variation ({s2_span:.2f}C span)"
+                        f"Sensor {sensor_index} appears frozen at "
+                        f"{window_values[sensor_index][-1]}C for "
+                        f"{window_duration:.1f}s while another sensor varies"
                     )
                     reasons.append(reason)
                     checks.append(
                         DiagnosticCheck(
-                            name="flatline_sensor_1",
+                            name=f"flatline_sensor_{sensor_index}",
                             passed=False,
                             penalty=30.0,
                             reason=reason,
+                            metrics={
+                                "sensor_index": sensor_index,
+                                "sensor_span_c": round(spans[sensor_index], 4),
+                                "window_duration_s": round(window_duration, 2),
+                            },
                         )
                     )
                     total_penalty += 30.0
-                elif s2_constant and s1_span > 0.15:
-                    flatline_s2 = True
-                    sensor_fault_detected = True
-                    reason = (
-                        f"Sensor 2 frozen: constant {s2_num}C for {window_duration:.1f}s "
-                        f"while Sensor 1 exhibited natural variation ({s1_span:.2f}C span)"
-                    )
-                    reasons.append(reason)
-                    checks.append(
-                        DiagnosticCheck(
-                            name="flatline_sensor_2",
-                            passed=False,
-                            penalty=30.0,
-                            reason=reason,
-                        )
-                    )
-                    total_penalty += 30.0
-                elif s1_constant and s2_constant:
-                    # Both sensors are constant: legitimate steady thermal equilibrium
-                    checks.append(
-                        DiagnosticCheck(
-                            name="flatline_check",
-                            passed=True,
-                            penalty=0.0,
-                            reason=f"Steady thermal equilibrium: both sensors steady over {window_duration:.1f}s",
-                        )
-                    )
 
-        if not flatline_s1 and not flatline_s2 and not any(c.name.startswith("flatline_") for c in checks):
+            flatline_s1 = 1 in flatline_sensors
+            flatline_s2 = 2 in flatline_sensors
+            flatline_s3 = 3 in flatline_sensors
+
+            if not flatline_sensors:
+                steady_count = len(constant_sensors)
+                if steady_count == len(window_values) and steady_count > 0:
+                    equilibrium_reason = (
+                        f"Steady thermal equilibrium: {steady_count} available "
+                        f"sensor(s) steady over {window_duration:.1f}s"
+                    )
+                else:
+                    equilibrium_reason = "Thermal variance nominal; no frozen sensor detected"
+
+                checks.append(
+                    DiagnosticCheck(
+                        name="flatline_check",
+                        passed=True,
+                        penalty=0.0,
+                        reason=equilibrium_reason,
+                        metrics={f"sensor_{i}_span_c": round(span, 4) for i, span in spans.items()},
+                    )
+                )
+        else:
             checks.append(
                 DiagnosticCheck(
                     name="flatline_check",
                     passed=True,
                     penalty=0.0,
-                    reason="Thermal variance nominal; no frozen sensor detected",
+                    reason="Insufficient sample history or elapsed time for flatline detection",
                 )
             )
 
         # -------------------------------------------------------------
-        # 7. Rate of Change & Sudden Spikes (Event vs Fault)
-        # -------------------------------------------------------------
-        s1_delta: Optional[float] = None
-        s2_delta: Optional[float] = None
-        s1_roc: Optional[float] = None
-        s2_roc: Optional[float] = None
-        s1_spiked = False
-        s2_spiked = False
 
-        if len(node_state.history) > 0 and not reboot_detected:
+        # 7. Rate of Change & Sudden Spikes (Multi-Sensor Event vs Fault)
+        # -------------------------------------------------------------
+        sensor_deltas = {}
+        sensor_rocs = {}
+        sensor_spiked = {1: False, 2: False, 3: False}
+        s1_delta = s2_delta = s3_delta = None
+        s1_roc = s2_roc = s3_roc = None
+        s1_spiked = s2_spiked = s3_spiked = False
+        dt = None
+
+        if node_state.history and not reboot_detected:
             prev = node_state.history[-1]
             dt = max(received_timestamp - prev.timestamp, 0.1)
 
-            if s1_num is not None and prev.s1 is not None:
-                s1_delta = s1_num - prev.s1
-                s1_roc = abs(s1_delta) / dt
-                metrics["sensor_1_rate_c_s"] = round(s1_roc, 3)
-                if s1_roc > self.max_rate_of_change_c_per_s:
-                    s1_spiked = True
+            current_values = {
+                1: s1_num if s1_usable else None,
+                2: s2_num if s2_usable else None,
+                3: s3_num if has_sensor_3 and s3_usable else None,
+            }
 
-            if s2_num is not None and prev.s2 is not None:
-                s2_delta = s2_num - prev.s2
-                s2_roc = abs(s2_delta) / dt
-                metrics["sensor_2_rate_c_s"] = round(s2_roc, 3)
-                if s2_roc > self.max_rate_of_change_c_per_s:
-                    s2_spiked = True
+            for sensor_index, current_value in current_values.items():
+                previous_value = getattr(prev, f"s{sensor_index}")
+                if current_value is None or previous_value is None:
+                    continue
+
+                delta = current_value - previous_value
+                roc = abs(delta) / dt
+                sensor_deltas[sensor_index] = delta
+                sensor_rocs[sensor_index] = roc
+                sensor_spiked[sensor_index] = (
+                    roc > self.max_rate_of_change_c_per_s
+                )
+                metrics[f"sensor_{sensor_index}_rate_c_s"] = round(roc, 3)
+                metrics[f"sensor_{sensor_index}_delta_c"] = round(delta, 3)
+
+            s1_delta, s2_delta, s3_delta = (
+                sensor_deltas.get(1),
+                sensor_deltas.get(2),
+                sensor_deltas.get(3),
+            )
+            s1_roc, s2_roc, s3_roc = (
+                sensor_rocs.get(1),
+                sensor_rocs.get(2),
+                sensor_rocs.get(3),
+            )
+            s1_spiked, s2_spiked, s3_spiked = (
+                sensor_spiked[1], sensor_spiked[2], sensor_spiked[3]
+            )
 
         rate_of_change_check_passed = True
         rate_reason = "Temperature rates of change within expected thermal inertia bounds"
 
-        if s1_spiked or s2_spiked:
-            if s1_spiked and s2_spiked:
-                assert s1_delta is not None and s2_delta is not None
-                same_direction = (s1_delta > 0 and s2_delta > 0) or (s1_delta < 0 and s2_delta < 0)
-                magnitude_concordant = abs(s1_delta - s2_delta) <= self.max_agreement_diff_c
-                if same_direction and magnitude_concordant:
-                    rate_reason = (
-                        f"Both sensors registered concurrent rapid temperature change "
-                        f"(S1: {s1_delta:+.2f}C, S2: {s2_delta:+.2f}C in {dt:.1f}s)"
-                    )
-                else:
-                    rate_reason = (
-                        f"Sensors spiked in conflicting directions or non-concordant magnitudes "
-                        f"(S1: {s1_delta:+.2f}C, S2: {s2_delta:+.2f}C)"
-                    )
-                    rate_of_change_check_passed = False
-            elif s1_spiked and not s2_spiked:
+        spiking_indices = [
+            index for index, spiked in sensor_spiked.items()
+            if spiked and index in sensor_deltas
+        ]
+
+        if spiking_indices:
+            spike_deltas = [sensor_deltas[index] for index in spiking_indices]
+            same_direction = (
+                all(delta > 0 for delta in spike_deltas)
+                or all(delta < 0 for delta in spike_deltas)
+            )
+            magnitude_concordant = (
+                max(spike_deltas) - min(spike_deltas)
+                <= self.max_agreement_diff_c
+            ) if len(spike_deltas) >= 2 else False
+
+            if len(spiking_indices) >= 2 and same_direction and magnitude_concordant:
                 rate_reason = (
-                    f"Sensor 1 spiked rapidly ({s1_delta:+.2f}C) while Sensor 2 remained stable"
+                    "Multiple sensors corroborate a rapid temperature change: "
+                    + ", ".join(
+                        f"S{index} {sensor_deltas[index]:+.2f}C"
+                        for index in spiking_indices
+                    )
+                    + f" over {dt:.1f}s"
+                )
+            elif len(spiking_indices) == 1:
+                index = spiking_indices[0]
+                rate_reason = (
+                    f"Sensor {index} spiked rapidly "
+                    f"({sensor_deltas[index]:+.2f}C); corroboration is insufficient"
                 )
                 rate_of_change_check_passed = False
                 sensor_fault_detected = True
-            elif s2_spiked and not s1_spiked:
+            else:
                 rate_reason = (
-                    f"Sensor 2 spiked rapidly ({s2_delta:+.2f}C) while Sensor 1 remained stable"
+                    "Rapid changes are not directionally or quantitatively concordant "
+                    "across sensors"
                 )
                 rate_of_change_check_passed = False
-                sensor_fault_detected = True
 
             if not rate_of_change_check_passed:
                 total_penalty += 35.0
                 reasons.append(rate_reason)
-                checks.append(
-                    DiagnosticCheck(
-                        name="rate_of_change",
-                        passed=False,
-                        penalty=35.0,
-                        reason=rate_reason,
-                        metrics={"s1_delta": s1_delta, "s2_delta": s2_delta, "dt": dt},
-                    )
+
+            checks.append(
+                DiagnosticCheck(
+                    name="rate_of_change",
+                    passed=rate_of_change_check_passed,
+                    penalty=0.0 if rate_of_change_check_passed else 35.0,
+                    reason=rate_reason,
+                    metrics={
+                        "sensor_deltas_c": {
+                            str(index): round(delta, 3)
+                            for index, delta in sensor_deltas.items()
+                        },
+                        "spiking_sensors": spiking_indices,
+                        "dt_s": dt,
+                    },
                 )
-            else:
-                checks.append(
-                    DiagnosticCheck(
-                        name="rate_of_change",
-                        passed=True,
-                        penalty=0.0,
-                        reason=rate_reason,
-                        metrics={"s1_delta": s1_delta, "s2_delta": s2_delta, "dt": dt},
-                    )
+            )
+        else:
+            checks.append(
+                DiagnosticCheck(
+                    name="rate_of_change",
+                    passed=True,
+                    penalty=0.0,
+                    reason=rate_reason,
+                    metrics={
+                        "sensor_rates_c_s": {
+                            str(index): round(rate, 3)
+                            for index, rate in sensor_rocs.items()
+                        },
+                        "dt_s": dt,
+                    },
                 )
+            )
 
         # -------------------------------------------------------------
+
         # 8. Compute Rule-Based Reliability Score (Heuristic)
         # -------------------------------------------------------------
         final_score = max(0.0, min(100.0, 100.0 - total_penalty))
 
         # -------------------------------------------------------------
-        # 9. Evidence-Based Decision Logic
+        # 9. Evidence-Based Decision Logic (Multi-Sensor)
         # -------------------------------------------------------------
         decision: Decision
         primary_reason: str
 
-        if s1_spiked and s2_spiked and s1_usable and s2_usable:
-            assert s1_delta is not None and s2_delta is not None
-            same_direction = (s1_delta > 0 and s2_delta > 0) or (s1_delta < 0 and s2_delta < 0)
-            post_jump_agreement = diff is not None and diff <= self.max_agreement_diff_c
-            magnitude_concordant = abs(s1_delta - s2_delta) <= self.max_agreement_diff_c
-            contiguous = not missing_data_detected and not stale_detected and not reboot_detected
+        event_indices = [
+            index for index, spiked in sensor_spiked.items()
+            if spiked and index in sensor_deltas and index in usable_sensors
+        ]
+        event_deltas = [sensor_deltas[index] for index in event_indices]
 
-            if same_direction and post_jump_agreement and magnitude_concordant and contiguous:
-                decision = Decision.REAL_EVENT
-                primary_reason = (
-                    f"Real thermal event confirmed: concordant rapid temperature change on dual sensors "
-                    f"(S1: {s1_delta:+.2f}C, S2: {s2_delta:+.2f}C, agreement: {diff:.2f}C)"
+        event_same_direction = (
+            len(event_deltas) >= 2
+            and (
+                all(delta > 0 for delta in event_deltas)
+                or all(delta < 0 for delta in event_deltas)
+            )
+        )
+        event_magnitude_concordant = (
+            len(event_deltas) >= 2
+            and max(event_deltas) - min(event_deltas)
+            <= self.max_agreement_diff_c
+        )
+        event_sensor_values = [
+            usable_sensors[index] for index in event_indices
+        ]
+        event_post_jump_agreement = (
+            len(event_sensor_values) >= 2
+            and max(event_sensor_values) - min(event_sensor_values)
+            <= self.max_agreement_diff_c
+        )
+        contiguous = (
+            not missing_data_detected
+            and not stale_detected
+            and not reboot_detected
+        )
+
+        real_event_confirmed = (
+            len(event_indices) >= 2
+            and event_same_direction
+            and event_magnitude_concordant
+            and event_post_jump_agreement
+            and contiguous
+            and not sensor_fault_detected
+        )
+
+        if real_event_confirmed:
+            decision = Decision.REAL_EVENT
+            primary_reason = (
+                "Real thermal event confirmed by corroborating sensors: "
+                + ", ".join(
+                    f"S{index} {sensor_deltas[index]:+.2f}C"
+                    for index in event_indices
                 )
-            else:
-                decision = Decision.UNCERTAIN
-                primary_reason = (
-                    "Uncertain: dual sensors changed rapidly but lacked corroborating consistency "
-                    f"(same_direction={same_direction}, agree={post_jump_agreement}, "
-                    f"concordant={magnitude_concordant}, contiguous={contiguous})"
-                )
-        elif sensor_fault_detected:
-            decision = Decision.SENSOR_FAULT
-            if flatline_s1:
-                primary_reason = "Sensor fault: sensor 1 frozen while sensor 2 showed normal thermal variance"
-            elif flatline_s2:
-                primary_reason = "Sensor fault: sensor 2 frozen while sensor 1 showed normal thermal variance"
-            elif s1_spiked and not s2_spiked:
-                primary_reason = "Sensor fault: sensor 1 diverged rapidly while sensor 2 remained steady"
-            elif s2_spiked and not s1_spiked:
-                primary_reason = "Sensor fault: sensor 2 diverged rapidly while sensor 1 remained steady"
-            elif not s1_usable and not s2_usable:
-                primary_reason = "Sensor fault: both sensors unusable or reporting hardware errors"
-            elif not s1_usable:
-                primary_reason = "Sensor fault: sensor 1 reporting hardware fault or out-of-spec reading"
-            else:
-                primary_reason = "Sensor fault: sensor 2 reporting hardware fault or out-of-spec reading"
-        elif disagreement_detected:
+            )
+        elif (
+            disagreement_detected
+            and len(event_indices) == 1
+            and abs(sensor_deltas[event_indices[0]]) < 10.0
+            and not flatline_sensors
+        ):
             decision = Decision.UNCERTAIN
             primary_reason = (
-                f"Uncertain: dual sensors disagree by {diff:.2f}C without ground-truth attribution"
+                "Uncertain: an isolated rapid sensor change coincides with "
+                "cross-sensor disagreement; the available evidence does not "
+                "reliably distinguish a sensor fault from a real localized or "
+                "lagged thermal response"
             )
+        elif sensor_fault_detected:
+            decision = Decision.SENSOR_FAULT
+            if flatline_sensors:
+                primary_reason = (
+                    "Sensor fault: sensor(s) "
+                    + ", ".join(str(index) for index in sorted(flatline_sensors))
+                    + " appear frozen while another sensor varies"
+                )
+            elif len(event_indices) == 1:
+                index = event_indices[0]
+                primary_reason = (
+                    f"Sensor fault: sensor {index} registered an isolated rapid "
+                    "change without sufficient corroboration"
+                )
+            else:
+                unusable = [
+                    index for index, usable in (
+                        (1, s1_usable), (2, s2_usable),
+                        (3, s3_usable if has_sensor_3 else True),
+                    ) if not usable
+                ]
+                primary_reason = (
+                    "Sensor fault: unusable sensor(s) "
+                    + ", ".join(str(index) for index in unusable)
+                    if unusable
+                    else "Sensor fault: physical or consistency checks detected an anomaly"
+                )
+        elif disagreement_detected:
+            decision = Decision.UNCERTAIN
+            if not has_sensor_3:
+                primary_reason = (
+                    f"Uncertain: dual sensors disagree by {diff:.2f}C without ground-truth attribution"
+                )
+            else:
+                primary_reason = (
+                    f"Uncertain: maximum pairwise sensor difference {diff:.2f}C "
+                    "exceeds the agreement threshold; the faulty sensor cannot be "
+                    "identified from disagreement alone"
+                )
         elif missing_data_detected or stale_detected or reboot_detected:
             decision = Decision.UNCERTAIN
             primary_reason = (
                 "Uncertain: telemetry continuity interrupted (packet loss, staleness, or node reboot)"
             )
-        elif not s1_usable or not s2_usable:
+        elif len(usable_sensors) < 2:
             decision = Decision.UNCERTAIN
             primary_reason = (
-                "Uncertain: only one sensor is available; cross-sensor corroboration unavailable"
+                "Uncertain: fewer than two usable sensors; cross-sensor corroboration unavailable"
             )
         elif final_score >= 80.0 and len(reasons) == 0:
             decision = Decision.NORMAL
@@ -805,6 +1011,7 @@ class ReliabilityEngine:
                 else "Uncertain: telemetry lacks conclusive corroboration"
             )
 
+
         # Update node state history for future continuity checks
         node_state.update(
             seq=seq if isinstance(seq, int) else None,
@@ -812,6 +1019,7 @@ class ReliabilityEngine:
             timestamp=received_timestamp,
             s1=s1_num,
             s2=s2_num,
+            s3=s3_num if has_sensor_3 else None,
         )
 
         return ReliabilityAssessment(

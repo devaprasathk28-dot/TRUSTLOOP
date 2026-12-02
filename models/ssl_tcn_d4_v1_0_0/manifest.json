@@ -1,0 +1,18 @@
+{
+  "version": "ssl_tcn_d4_v1_0_0",
+  "created_at": "2026-11-02T15:40:00Z",
+  "files": {
+    "best_checkpoint.pt": {
+      "size_bytes": 134685,
+      "sha256": "3f4d3cbca0ec1ef158b17df5cfb037d2d8d0d815878fc4d484ad037967934b09"
+    },
+    "config.json": {
+      "size_bytes": 642,
+      "sha256": "2664d291bd563df280c332612ca0f257cc86363617bbcade1a45cf789e51f1c8"
+    },
+    "history.json": {
+      "size_bytes": 5854,
+      "sha256": "6a33f7ec8164324ead41f05f918ddc412a9323c3ed0b43fc6e08bffd923c2ab5"
+    }
+  }
+}

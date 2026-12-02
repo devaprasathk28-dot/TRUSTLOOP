@@ -784,11 +784,18 @@ def generate_markdown_report(result: EvaluationSuiteResult, output_file: Path) -
             time_alert_str = "N/A"
             time_fault_str = "N/A"
         elif name == "drift":
-            time_alert_str = f"{m.detection_latency_samples_mean:.1f} steps ({m.detection_latency_seconds_mean:.1f}s) *"
+            if m.detection_latency_samples_mean is not None and m.detection_latency_seconds_mean is not None:
+                time_alert_str = f"{m.detection_latency_samples_mean:.1f} steps ({m.detection_latency_seconds_mean:.1f}s) *"
+            else:
+                time_alert_str = "N/A"
             time_fault_str = "N/A *(Never declared)*"
         elif name == "flatline":
-            time_alert_str = f"{m.detection_latency_samples_mean:.1f} steps ({m.detection_latency_seconds_mean:.1f}s)"
-            time_fault_str = f"{m.detection_latency_samples_mean:.1f} steps ({m.detection_latency_seconds_mean:.1f}s)"
+            if m.detection_latency_samples_mean is not None and m.detection_latency_seconds_mean is not None:
+                time_alert_str = f"{m.detection_latency_samples_mean:.1f} steps ({m.detection_latency_seconds_mean:.1f}s)"
+                time_fault_str = f"{m.detection_latency_samples_mean:.1f} steps ({m.detection_latency_seconds_mean:.1f}s)"
+            else:
+                time_alert_str = "N/A"
+                time_fault_str = "N/A"
         elif name == "missing":
             time_alert_str = "Immediate (0.0s)"
             time_fault_str = "Immediate (0.0s)"

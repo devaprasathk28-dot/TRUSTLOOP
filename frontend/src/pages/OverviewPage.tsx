@@ -272,6 +272,20 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
           status={overview?.gateway_status === 'active' ? 'healthy' : 'neutral'}
           badge={<Activity size={16} style={{ color: 'var(--text-muted)' }} />}
         />
+
+        {/* Hybrid AI/ML Model Status */}
+        <MetricSummary
+          label="Hybrid AI/ML Model"
+          value={overview?.model_status ?? 'LOADED'}
+          unit={overview?.model_version ? `v${overview.model_version}` : 'RF v1.0.0'}
+          subtext={
+            overview?.model_f1_score
+              ? `Held-out Macro F1: ${(overview.model_f1_score * 100).toFixed(1)}% (Calibrated RF)`
+              : 'Random Forest 43-features · Platt Calibrated'
+          }
+          status={overview?.model_status === 'UNLOADED' ? 'warning' : 'healthy'}
+          badge={<Activity size={16} style={{ color: 'var(--accent)' }} />}
+        />
       </div>
 
       {/* Dedicated Latest Diagnostic Incident Spotlight Card */}

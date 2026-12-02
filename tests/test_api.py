@@ -136,6 +136,41 @@ class TestBackendAPI(unittest.TestCase):
             self.assertIn("received_at", pt)
             self.assertIn("is_valid_reading", pt)
 
+    def test_telemetry_three_sensor_serialization(self):
+        """Verify that when 3-sensor data is ingested, /api/telemetry and /api/devices expose sensor 3."""
+        from app.gateway import ingest_payload
+        ingest_payload(
+            {
+                "node_id": "test-node-3s",
+                "seq": 101,
+                "uptime_ms": 5000,
+                "sensor_1_c": 26.1,
+                "sensor_1_valid": True,
+                "sensor_2_c": 26.2,
+                "sensor_2_valid": True,
+                "sensor_3_c": 26.0,
+                "sensor_3_valid": True,
+                "is_simulated": False,
+            },
+            topic="trustloop/test-node-3s/raw",
+            received_timestamp=1000010.0,
+        )
+        resp = self.client.get("/api/telemetry?node_id=test-node-3s&limit=1")
+        self.assertEqual(resp.status_code, 200)
+        pts = resp.json()
+        self.assertEqual(len(pts), 1)
+        self.assertEqual(pts[0]["sensor_1_c"], 26.1)
+        self.assertEqual(pts[0]["sensor_2_c"], 26.2)
+        self.assertEqual(pts[0]["sensor_3_c"], 26.0)
+        self.assertTrue(pts[0]["sensor_3_valid"])
+
+        # Also check /api/devices
+        resp_dev = self.client.get("/api/devices/test-node-3s")
+        self.assertEqual(resp_dev.status_code, 200)
+        dev = resp_dev.json()
+        self.assertEqual(dev["sensor_3_c"], 26.0)
+        self.assertTrue(dev["sensor_3_valid"])
+
     def test_reliability_assessments_endpoint(self):
         resp = self.client.get("/api/reliability/assessments?limit=5")
         self.assertEqual(resp.status_code, 200)

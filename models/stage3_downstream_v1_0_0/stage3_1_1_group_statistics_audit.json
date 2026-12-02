@@ -1,0 +1,188 @@
+{
+  "PCA_vs_TCN-D8": {
+    "experiment_bootstrap": {
+      "observed_delta_f1": 0.21443318730914607,
+      "ci_95_f1": [
+        0.11625243542257269,
+        0.31338443111140024
+      ],
+      "p_val_f1": 0.0002,
+      "observed_delta_acc": 0.20833333333333337,
+      "ci_95_acc": [
+        0.10833333333333328,
+        0.30833333333333324
+      ],
+      "p_val_acc": 0.0002
+    },
+    "subtype_cluster_bootstrap": {
+      "observed_delta_f1": 0.21443318730914607,
+      "ci_95_cluster_f1": [
+        0.07669367860370356,
+        0.32790831132454046
+      ],
+      "p_val_cluster_f1": 0.0032,
+      "n_clusters": 17
+    },
+    "mcnemar": {
+      "b": 33,
+      "c": 8,
+      "n_discordant": 41,
+      "p_value": 0.00011222142620681552
+    }
+  },
+  "Engineered_vs_TCN-D8": {
+    "experiment_bootstrap": {
+      "observed_delta_f1": 0.18459172452195904,
+      "ci_95_f1": [
+        0.09182592774134463,
+        0.27712610078595257
+      ],
+      "p_val_f1": 0.0004,
+      "observed_delta_acc": 0.18333333333333335,
+      "ci_95_acc": [
+        0.08333333333333337,
+        0.2833333333333333
+      ],
+      "p_val_acc": 0.0004
+    },
+    "subtype_cluster_bootstrap": {
+      "observed_delta_f1": 0.18459172452195904,
+      "ci_95_cluster_f1": [
+        0.04941659039638219,
+        0.3022271394552517
+      ],
+      "p_val_cluster_f1": 0.0046,
+      "n_clusters": 17
+    },
+    "mcnemar": {
+      "b": 31,
+      "c": 9,
+      "n_discordant": 40,
+      "p_value": 0.0006795482549932785
+    }
+  },
+  "PCA_vs_TCN-D16": {
+    "experiment_bootstrap": {
+      "observed_delta_f1": 0.1724775603362918,
+      "ci_95_f1": [
+        0.07079686085863661,
+        0.27725714628908094
+      ],
+      "p_val_f1": 0.0016,
+      "observed_delta_acc": 0.17500000000000004,
+      "ci_95_acc": [
+        0.07499999999999996,
+        0.275
+      ],
+      "p_val_acc": 0.0016
+    },
+    "subtype_cluster_bootstrap": {
+      "observed_delta_f1": 0.1724775603362918,
+      "ci_95_cluster_f1": [
+        0.050991984982215056,
+        0.30612298742431804
+      ],
+      "p_val_cluster_f1": 0.0046,
+      "n_clusters": 17
+    },
+    "mcnemar": {
+      "b": 32,
+      "c": 11,
+      "n_discordant": 43,
+      "p_value": 0.001913961001264397
+    }
+  },
+  "Engineered_vs_TCN-D16": {
+    "experiment_bootstrap": {
+      "observed_delta_f1": 0.14263609754910478,
+      "ci_95_f1": [
+        0.04590587861854466,
+        0.2437952269915814
+      ],
+      "p_val_f1": 0.0042,
+      "observed_delta_acc": 0.15000000000000002,
+      "ci_95_acc": [
+        0.04166666666666674,
+        0.2583333333333333
+      ],
+      "p_val_acc": 0.0084
+    },
+    "subtype_cluster_bootstrap": {
+      "observed_delta_f1": 0.14263609754910478,
+      "ci_95_cluster_f1": [
+        0.02126811102782853,
+        0.2827162262036085
+      ],
+      "p_val_cluster_f1": 0.0162,
+      "n_clusters": 17
+    },
+    "mcnemar": {
+      "b": 31,
+      "c": 13,
+      "n_discordant": 44,
+      "p_value": 0.009559878856634896
+    }
+  },
+  "TCN-D16_vs_TCN-D8": {
+    "experiment_bootstrap": {
+      "observed_delta_f1": 0.041955626972854265,
+      "ci_95_f1": [
+        -0.02776413608211529,
+        0.1141695609015297
+      ],
+      "p_val_f1": 0.2432,
+      "observed_delta_acc": 0.033333333333333326,
+      "ci_95_acc": [
+        -0.04166666666666674,
+        0.10833333333333339
+      ],
+      "p_val_acc": 0.4544
+    },
+    "subtype_cluster_bootstrap": {
+      "observed_delta_f1": 0.041955626972854265,
+      "ci_95_cluster_f1": [
+        -0.045095466741921664,
+        0.11293286696876569
+      ],
+      "p_val_cluster_f1": 0.3874,
+      "n_clusters": 17
+    },
+    "mcnemar": {
+      "b": 13,
+      "c": 9,
+      "n_discordant": 22,
+      "p_value": 0.5234670639038086
+    }
+  },
+  "PCA_vs_Engineered": {
+    "experiment_bootstrap": {
+      "observed_delta_f1": 0.029841462787187023,
+      "ci_95_f1": [
+        -0.07428320734385,
+        0.13484094675858072
+      ],
+      "p_val_f1": 0.5698,
+      "observed_delta_acc": 0.025000000000000022,
+      "ci_95_acc": [
+        -0.09166666666666667,
+        0.13333333333333341
+      ],
+      "p_val_acc": 0.7144
+    },
+    "subtype_cluster_bootstrap": {
+      "observed_delta_f1": 0.029841462787187023,
+      "ci_95_cluster_f1": [
+        -0.11142266562435486,
+        0.17973208262729756
+      ],
+      "p_val_cluster_f1": 0.7332,
+      "n_clusters": 17
+    },
+    "mcnemar": {
+      "b": 25,
+      "c": 22,
+      "n_discordant": 47,
+      "p_value": 0.7708669945730263
+    }
+  }
+}

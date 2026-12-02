@@ -1,0 +1,29 @@
+{
+  "source_database": "data/trustloop.db",
+  "table_name": "sensor_messages",
+  "filter_clause": "node_id = 'node-01' AND date(received_at) < '2026-11-01'",
+  "total_extracted_records": 23207,
+  "record_provenance_classification": {
+    "confirmed_physical_records": 23194,
+    "synthetic_test_injection_records": 13,
+    "synthetic_injection_tags": "is_simulated: true (October 24 automated test fixtures)",
+    "synthetic_records_in_retained_windows": 0,
+    "synthetic_records_excluded_by_filtering": 13,
+    "physical_records_in_retained_windows": 22080,
+    "physical_records_in_short_or_remainder_sessions": 1114
+  },
+  "date_range": {
+    "first_record": "2026-10-18T11:57:52.544722+00:00",
+    "last_record": "2026-10-29T17:56:15.675666+00:00"
+  },
+  "sensor_presence": {
+    "sensor_1_non_null": 23116,
+    "sensor_2_non_null": 22441,
+    "sensor_3_non_null": 11888
+  },
+  "held_out_reservations": {
+    "held_out_physical_experiments": "2026-11-01 (235 records across 6 sessions)",
+    "held_out_synthetic_benchmarks": "eval-node-01 (7,730 records)",
+    "held_out_unit_tests": "sim-node-01, trustloop-sim-test (152 records)"
+  }
+}

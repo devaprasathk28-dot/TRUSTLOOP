@@ -1,0 +1,309 @@
+{
+  "model_version": "1.0.0",
+  "algorithm": "RandomForestClassifier + Platt Sigmoid Calibration",
+  "created_at": "2026-10-26T00:26:45.246901+00:00",
+  "training_seed": 42,
+  "scikit_learn_version": "1.9.1",
+  "sensor_count": 3,
+  "feature_names": [
+    "has_sensor_3",
+    "num_valid_sensors",
+    "s1_valid",
+    "s2_valid",
+    "s3_valid",
+    "s1_temp_c",
+    "s2_temp_c",
+    "s3_temp_c",
+    "sensors_mean_c",
+    "sensors_median_c",
+    "sensors_span_c",
+    "diff_1_2_c",
+    "diff_1_3_c",
+    "diff_2_3_c",
+    "max_pairwise_diff_c",
+    "mean_pairwise_diff_c",
+    "exceeds_agreement_threshold",
+    "dt_s",
+    "s1_rate_c_s",
+    "s2_rate_c_s",
+    "s3_rate_c_s",
+    "max_abs_rate_c_s",
+    "rate_concordance",
+    "window_samples",
+    "window_duration_s",
+    "s1_rolling_mean_c",
+    "s2_rolling_mean_c",
+    "s3_rolling_mean_c",
+    "s1_rolling_std_c",
+    "s2_rolling_std_c",
+    "s3_rolling_std_c",
+    "s1_rolling_span_c",
+    "s2_rolling_span_c",
+    "s3_rolling_span_c",
+    "s1_flatline_indicator",
+    "s2_flatline_indicator",
+    "s3_flatline_indicator",
+    "drift_slope_1_2_c_s",
+    "drift_slope_max_c_s",
+    "seq_gap",
+    "is_packet_gap",
+    "is_reboot",
+    "is_stale"
+  ],
+  "feature_count": 43,
+  "class_to_label": {
+    "NORMAL": 0,
+    "SENSOR_FAULT_DRIFT": 1,
+    "SENSOR_FAULT_FLATLINE": 2,
+    "SENSOR_FAULT_SPIKE": 3,
+    "REAL_EVENT_STEP": 4
+  },
+  "label_to_class": {
+    "0": "NORMAL",
+    "1": "SENSOR_FAULT_DRIFT",
+    "2": "SENSOR_FAULT_FLATLINE",
+    "3": "SENSOR_FAULT_SPIKE",
+    "4": "REAL_EVENT_STEP"
+  },
+  "is_calibrated": true,
+  "calibration_method": "Platt Sigmoid (validation prefit)",
+  "test_metrics": {
+    "accuracy": 0.92,
+    "precision_macro": 0.9457,
+    "recall_macro": 0.8803,
+    "f1_macro": 0.9017,
+    "f1_weighted": 0.913,
+    "per_class": {
+      "NORMAL": {
+        "precision": 0.875,
+        "recall": 0.9859,
+        "f1_score": 0.9272,
+        "support": 213
+      },
+      "SENSOR_FAULT_DRIFT": {
+        "precision": 0.9692,
+        "recall": 0.9403,
+        "f1_score": 0.9545,
+        "support": 67
+      },
+      "SENSOR_FAULT_FLATLINE": {
+        "precision": 0.9062,
+        "recall": 0.5179,
+        "f1_score": 0.6591,
+        "support": 56
+      },
+      "SENSOR_FAULT_SPIKE": {
+        "precision": 0.9783,
+        "recall": 0.9574,
+        "f1_score": 0.9677,
+        "support": 47
+      },
+      "REAL_EVENT_STEP": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 67
+      },
+      "macro avg": {
+        "precision": 0.9457,
+        "recall": 0.8803,
+        "f1_score": 0.9017,
+        "support": 450
+      },
+      "weighted avg": {
+        "precision": 0.9223,
+        "recall": 0.92,
+        "f1_score": 0.913,
+        "support": 450
+      }
+    },
+    "confusion_matrix": [
+      [
+        210,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        3,
+        63,
+        0,
+        1,
+        0
+      ],
+      [
+        27,
+        0,
+        29,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        45,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        67
+      ]
+    ],
+    "class_labels": [
+      "NORMAL",
+      "SENSOR_FAULT_DRIFT",
+      "SENSOR_FAULT_FLATLINE",
+      "SENSOR_FAULT_SPIKE",
+      "REAL_EVENT_STEP"
+    ],
+    "sample_count": 450,
+    "mean_inference_latency_ms": 245.799
+  },
+  "val_metrics": {
+    "accuracy": 0.8689,
+    "precision_macro": 0.8546,
+    "recall_macro": 0.8463,
+    "f1_macro": 0.8344,
+    "f1_weighted": 0.8531,
+    "per_class": {
+      "NORMAL": {
+        "precision": 0.8708,
+        "recall": 0.9543,
+        "f1_score": 0.9107,
+        "support": 219
+      },
+      "SENSOR_FAULT_DRIFT": {
+        "precision": 0.9444,
+        "recall": 0.9189,
+        "f1_score": 0.9315,
+        "support": 74
+      },
+      "SENSOR_FAULT_FLATLINE": {
+        "precision": 0.7273,
+        "recall": 0.3582,
+        "f1_score": 0.48,
+        "support": 67
+      },
+      "SENSOR_FAULT_SPIKE": {
+        "precision": 0.9583,
+        "recall": 1.0,
+        "f1_score": 0.9787,
+        "support": 46
+      },
+      "REAL_EVENT_STEP": {
+        "precision": 0.7719,
+        "recall": 1.0,
+        "f1_score": 0.8713,
+        "support": 44
+      },
+      "macro avg": {
+        "precision": 0.8546,
+        "recall": 0.8463,
+        "f1_score": 0.8344,
+        "support": 450
+      },
+      "weighted avg": {
+        "precision": 0.8608,
+        "recall": 0.8689,
+        "f1_score": 0.8531,
+        "support": 450
+      }
+    },
+    "confusion_matrix": [
+      [
+        209,
+        1,
+        9,
+        0,
+        0
+      ],
+      [
+        3,
+        68,
+        0,
+        2,
+        1
+      ],
+      [
+        28,
+        3,
+        24,
+        0,
+        12
+      ],
+      [
+        0,
+        0,
+        0,
+        46,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        44
+      ]
+    ],
+    "class_labels": [
+      "NORMAL",
+      "SENSOR_FAULT_DRIFT",
+      "SENSOR_FAULT_FLATLINE",
+      "SENSOR_FAULT_SPIKE",
+      "REAL_EVENT_STEP"
+    ],
+    "sample_count": 450,
+    "mean_inference_latency_ms": 113.699
+  },
+  "dataset_summary": {
+    "total_experiments": 100,
+    "sensor_count": 3,
+    "random_seed": 42,
+    "feature_count": 43,
+    "splits": {
+      "train": {
+        "experiments": 70,
+        "by_class": {
+          "SENSOR_FAULT_DRIFT": 14,
+          "REAL_EVENT_STEP": 14,
+          "NORMAL": 14,
+          "SENSOR_FAULT_SPIKE": 14,
+          "SENSOR_FAULT_FLATLINE": 14
+        },
+        "total_samples": 2800,
+        "post_warmup_samples": 2100
+      },
+      "val": {
+        "experiments": 15,
+        "by_class": {
+          "SENSOR_FAULT_SPIKE": 3,
+          "SENSOR_FAULT_DRIFT": 3,
+          "NORMAL": 3,
+          "REAL_EVENT_STEP": 3,
+          "SENSOR_FAULT_FLATLINE": 3
+        },
+        "total_samples": 600,
+        "post_warmup_samples": 450
+      },
+      "test": {
+        "experiments": 15,
+        "by_class": {
+          "SENSOR_FAULT_SPIKE": 3,
+          "REAL_EVENT_STEP": 3,
+          "NORMAL": 3,
+          "SENSOR_FAULT_DRIFT": 3,
+          "SENSOR_FAULT_FLATLINE": 3
+        },
+        "total_samples": 600,
+        "post_warmup_samples": 450
+      }
+    }
+  },
+  "scientific_disclaimer": "Model trained strictly on synthetic multi-trial experiments. Reported metrics quantify separation capability on simulated fault patterns. Model predictions serve an advisory role and require physical validation before high-consequence automation."
+}

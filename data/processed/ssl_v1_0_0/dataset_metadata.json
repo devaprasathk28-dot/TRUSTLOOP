@@ -1,0 +1,827 @@
+{
+  "dataset_version": "ssl_v1_0_0",
+  "creation_timestamp": "2026-11-01T16:19:17.997747+00:00",
+  "window_size": 30,
+  "target_tensor_shape": [
+    736,
+    30,
+    8
+  ],
+  "channel_contract": [
+    {
+      "channel": 0,
+      "name": "s1_temp_c",
+      "type": "float32",
+      "unit": "deg_C"
+    },
+    {
+      "channel": 1,
+      "name": "s2_temp_c",
+      "type": "float32",
+      "unit": "deg_C"
+    },
+    {
+      "channel": 2,
+      "name": "s3_temp_c",
+      "type": "float32",
+      "unit": "deg_C"
+    },
+    {
+      "channel": 3,
+      "name": "s1_valid",
+      "type": "float32",
+      "domain": "{0.0, 1.0}"
+    },
+    {
+      "channel": 4,
+      "name": "s2_valid",
+      "type": "float32",
+      "domain": "{0.0, 1.0}"
+    },
+    {
+      "channel": 5,
+      "name": "s3_valid",
+      "type": "float32",
+      "domain": "{0.0, 1.0}"
+    },
+    {
+      "channel": 6,
+      "name": "has_sensor_3",
+      "type": "float32",
+      "domain": "{0.0, 1.0}"
+    },
+    {
+      "channel": 7,
+      "name": "dt_s",
+      "type": "float32",
+      "unit": "seconds"
+    }
+  ],
+  "dataset_summary": {
+    "total_windows": 736,
+    "three_sensor_windows": 384,
+    "two_sensor_windows": 352,
+    "train_windows": 574,
+    "val_windows": 83,
+    "test_windows": 79,
+    "three_sensor_split": {
+      "train": 326,
+      "val": 31,
+      "test": 27
+    },
+    "two_sensor_split": {
+      "train": 248,
+      "val": 52,
+      "test": 52
+    }
+  },
+  "excluded_data_summary": {
+    "total_sessions": 141,
+    "incomplete_sessions_count": 99,
+    "incomplete_sessions_records": 536,
+    "remainder_steps_excluded": 591,
+    "incomplete_sessions": [
+      {
+        "session_id": 6,
+        "record_count": 4,
+        "reason": "Insufficient length (4 < 30 steps)",
+        "start_time": "2026-10-18T14:53:56.640436+00:00",
+        "end_time": "2026-10-18T14:53:56.711429+00:00"
+      },
+      {
+        "session_id": 7,
+        "record_count": 8,
+        "reason": "Insufficient length (8 < 30 steps)",
+        "start_time": "2026-10-18T14:54:07.054441+00:00",
+        "end_time": "2026-10-18T14:54:12.552973+00:00"
+      },
+      {
+        "session_id": 9,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:42:04.636363+00:00",
+        "end_time": "2026-10-24T06:42:04.636363+00:00"
+      },
+      {
+        "session_id": 10,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:42:37.438109+00:00",
+        "end_time": "2026-10-24T06:42:37.438109+00:00"
+      },
+      {
+        "session_id": 11,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:42:50.508823+00:00",
+        "end_time": "2026-10-24T06:42:50.508823+00:00"
+      },
+      {
+        "session_id": 12,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:43:02.345052+00:00",
+        "end_time": "2026-10-24T06:43:02.345052+00:00"
+      },
+      {
+        "session_id": 13,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:43:10.116706+00:00",
+        "end_time": "2026-10-24T06:43:10.116706+00:00"
+      },
+      {
+        "session_id": 14,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:43:21.519362+00:00",
+        "end_time": "2026-10-24T06:43:21.519362+00:00"
+      },
+      {
+        "session_id": 15,
+        "record_count": 6,
+        "reason": "Insufficient length (6 < 30 steps)",
+        "start_time": "2026-10-24T06:43:34.009297+00:00",
+        "end_time": "2026-10-24T06:43:35.178393+00:00"
+      },
+      {
+        "session_id": 16,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-24T06:43:46.354004+00:00",
+        "end_time": "2026-10-24T06:43:46.354004+00:00"
+      },
+      {
+        "session_id": 18,
+        "record_count": 29,
+        "reason": "Insufficient length (29 < 30 steps)",
+        "start_time": "2026-10-24T12:36:50.366038+00:00",
+        "end_time": "2026-10-24T12:37:46.445292+00:00"
+      },
+      {
+        "session_id": 26,
+        "record_count": 6,
+        "reason": "Insufficient length (6 < 30 steps)",
+        "start_time": "2026-10-25T06:08:37.869929+00:00",
+        "end_time": "2026-10-25T06:08:41.682486+00:00"
+      },
+      {
+        "session_id": 29,
+        "record_count": 6,
+        "reason": "Insufficient length (6 < 30 steps)",
+        "start_time": "2026-10-25T06:12:42.383700+00:00",
+        "end_time": "2026-10-25T06:12:42.814425+00:00"
+      },
+      {
+        "session_id": 30,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-25T06:12:49.879645+00:00",
+        "end_time": "2026-10-25T06:12:49.879645+00:00"
+      },
+      {
+        "session_id": 32,
+        "record_count": 11,
+        "reason": "Insufficient length (11 < 30 steps)",
+        "start_time": "2026-10-25T06:14:23.405248+00:00",
+        "end_time": "2026-10-25T06:14:25.792603+00:00"
+      },
+      {
+        "session_id": 44,
+        "record_count": 5,
+        "reason": "Insufficient length (5 < 30 steps)",
+        "start_time": "2026-10-25T16:08:09.752910+00:00",
+        "end_time": "2026-10-25T16:08:12.815494+00:00"
+      },
+      {
+        "session_id": 45,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-25T16:09:22.952648+00:00",
+        "end_time": "2026-10-25T16:09:22.952648+00:00"
+      },
+      {
+        "session_id": 47,
+        "record_count": 28,
+        "reason": "Insufficient length (28 < 30 steps)",
+        "start_time": "2026-10-25T16:12:27.772796+00:00",
+        "end_time": "2026-10-25T16:13:21.786876+00:00"
+      },
+      {
+        "session_id": 50,
+        "record_count": 24,
+        "reason": "Insufficient length (24 < 30 steps)",
+        "start_time": "2026-10-25T16:17:03.628520+00:00",
+        "end_time": "2026-10-25T16:17:41.833807+00:00"
+      },
+      {
+        "session_id": 53,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-26T08:43:58.795820+00:00",
+        "end_time": "2026-10-26T08:43:58.795820+00:00"
+      },
+      {
+        "session_id": 56,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:17:08.272378+00:00",
+        "end_time": "2026-10-29T16:17:11.372670+00:00"
+      },
+      {
+        "session_id": 58,
+        "record_count": 4,
+        "reason": "Insufficient length (4 < 30 steps)",
+        "start_time": "2026-10-29T16:18:26.119262+00:00",
+        "end_time": "2026-10-29T16:18:36.981494+00:00"
+      },
+      {
+        "session_id": 60,
+        "record_count": 28,
+        "reason": "Insufficient length (28 < 30 steps)",
+        "start_time": "2026-10-29T16:26:14.739109+00:00",
+        "end_time": "2026-10-29T16:27:52.692254+00:00"
+      },
+      {
+        "session_id": 61,
+        "record_count": 8,
+        "reason": "Insufficient length (8 < 30 steps)",
+        "start_time": "2026-10-29T16:27:58.918943+00:00",
+        "end_time": "2026-10-29T16:28:26.982908+00:00"
+      },
+      {
+        "session_id": 62,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:28:34.549420+00:00",
+        "end_time": "2026-10-29T16:28:34.549420+00:00"
+      },
+      {
+        "session_id": 63,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:28:42.643653+00:00",
+        "end_time": "2026-10-29T16:28:42.643653+00:00"
+      },
+      {
+        "session_id": 64,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:28:52.322172+00:00",
+        "end_time": "2026-10-29T16:28:52.322172+00:00"
+      },
+      {
+        "session_id": 65,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:29:01.860132+00:00",
+        "end_time": "2026-10-29T16:29:01.860132+00:00"
+      },
+      {
+        "session_id": 66,
+        "record_count": 14,
+        "reason": "Insufficient length (14 < 30 steps)",
+        "start_time": "2026-10-29T16:29:10.016629+00:00",
+        "end_time": "2026-10-29T16:30:00.412271+00:00"
+      },
+      {
+        "session_id": 67,
+        "record_count": 27,
+        "reason": "Insufficient length (27 < 30 steps)",
+        "start_time": "2026-10-29T16:30:07.083905+00:00",
+        "end_time": "2026-10-29T16:31:35.829575+00:00"
+      },
+      {
+        "session_id": 68,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:31:43.386807+00:00",
+        "end_time": "2026-10-29T16:31:43.386807+00:00"
+      },
+      {
+        "session_id": 69,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:32:04.588884+00:00",
+        "end_time": "2026-10-29T16:32:04.588884+00:00"
+      },
+      {
+        "session_id": 70,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:32:27.283392+00:00",
+        "end_time": "2026-10-29T16:32:27.283392+00:00"
+      },
+      {
+        "session_id": 71,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:32:41.186148+00:00",
+        "end_time": "2026-10-29T16:32:41.186148+00:00"
+      },
+      {
+        "session_id": 72,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:32:51.472558+00:00",
+        "end_time": "2026-10-29T16:32:51.472558+00:00"
+      },
+      {
+        "session_id": 73,
+        "record_count": 27,
+        "reason": "Insufficient length (27 < 30 steps)",
+        "start_time": "2026-10-29T16:32:58.248060+00:00",
+        "end_time": "2026-10-29T16:34:24.437013+00:00"
+      },
+      {
+        "session_id": 75,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:09.333167+00:00",
+        "end_time": "2026-10-29T16:38:09.333167+00:00"
+      },
+      {
+        "session_id": 76,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:17.732899+00:00",
+        "end_time": "2026-10-29T16:38:17.732899+00:00"
+      },
+      {
+        "session_id": 77,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:25.060715+00:00",
+        "end_time": "2026-10-29T16:38:25.060715+00:00"
+      },
+      {
+        "session_id": 78,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:33.906051+00:00",
+        "end_time": "2026-10-29T16:38:33.906051+00:00"
+      },
+      {
+        "session_id": 79,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:40.905267+00:00",
+        "end_time": "2026-10-29T16:38:40.905267+00:00"
+      },
+      {
+        "session_id": 80,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:48.697784+00:00",
+        "end_time": "2026-10-29T16:38:48.697784+00:00"
+      },
+      {
+        "session_id": 81,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:38:57.241082+00:00",
+        "end_time": "2026-10-29T16:38:57.241082+00:00"
+      },
+      {
+        "session_id": 82,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:39:06.160695+00:00",
+        "end_time": "2026-10-29T16:39:06.160695+00:00"
+      },
+      {
+        "session_id": 83,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:39:15.131835+00:00",
+        "end_time": "2026-10-29T16:39:15.131835+00:00"
+      },
+      {
+        "session_id": 84,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:39:24.400626+00:00",
+        "end_time": "2026-10-29T16:39:24.400626+00:00"
+      },
+      {
+        "session_id": 85,
+        "record_count": 15,
+        "reason": "Insufficient length (15 < 30 steps)",
+        "start_time": "2026-10-29T16:39:34.524034+00:00",
+        "end_time": "2026-10-29T16:40:31.238377+00:00"
+      },
+      {
+        "session_id": 86,
+        "record_count": 7,
+        "reason": "Insufficient length (7 < 30 steps)",
+        "start_time": "2026-10-29T16:40:38.072507+00:00",
+        "end_time": "2026-10-29T16:41:06.748318+00:00"
+      },
+      {
+        "session_id": 87,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:41:13.607499+00:00",
+        "end_time": "2026-10-29T16:41:19.581084+00:00"
+      },
+      {
+        "session_id": 88,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:41:26.289830+00:00",
+        "end_time": "2026-10-29T16:41:31.774398+00:00"
+      },
+      {
+        "session_id": 89,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:41:38.405081+00:00",
+        "end_time": "2026-10-29T16:41:38.405081+00:00"
+      },
+      {
+        "session_id": 90,
+        "record_count": 4,
+        "reason": "Insufficient length (4 < 30 steps)",
+        "start_time": "2026-10-29T16:41:44.806667+00:00",
+        "end_time": "2026-10-29T16:42:00.673268+00:00"
+      },
+      {
+        "session_id": 91,
+        "record_count": 7,
+        "reason": "Insufficient length (7 < 30 steps)",
+        "start_time": "2026-10-29T16:42:06.970494+00:00",
+        "end_time": "2026-10-29T16:42:34.373427+00:00"
+      },
+      {
+        "session_id": 92,
+        "record_count": 27,
+        "reason": "Insufficient length (27 < 30 steps)",
+        "start_time": "2026-10-29T16:42:41.155004+00:00",
+        "end_time": "2026-10-29T16:44:38.560378+00:00"
+      },
+      {
+        "session_id": 93,
+        "record_count": 26,
+        "reason": "Insufficient length (26 < 30 steps)",
+        "start_time": "2026-10-29T16:44:45.166233+00:00",
+        "end_time": "2026-10-29T16:46:42.469688+00:00"
+      },
+      {
+        "session_id": 94,
+        "record_count": 25,
+        "reason": "Insufficient length (25 < 30 steps)",
+        "start_time": "2026-10-29T16:46:48.655754+00:00",
+        "end_time": "2026-10-29T16:48:45.928134+00:00"
+      },
+      {
+        "session_id": 95,
+        "record_count": 13,
+        "reason": "Insufficient length (13 < 30 steps)",
+        "start_time": "2026-10-29T16:48:53.287045+00:00",
+        "end_time": "2026-10-29T16:49:48.983082+00:00"
+      },
+      {
+        "session_id": 96,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:49:55.722484+00:00",
+        "end_time": "2026-10-29T16:49:55.722484+00:00"
+      },
+      {
+        "session_id": 97,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:50:02.399579+00:00",
+        "end_time": "2026-10-29T16:50:08.077825+00:00"
+      },
+      {
+        "session_id": 98,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:50:14.214546+00:00",
+        "end_time": "2026-10-29T16:50:14.214546+00:00"
+      },
+      {
+        "session_id": 99,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:50:21.166114+00:00",
+        "end_time": "2026-10-29T16:50:25.258483+00:00"
+      },
+      {
+        "session_id": 100,
+        "record_count": 5,
+        "reason": "Insufficient length (5 < 30 steps)",
+        "start_time": "2026-10-29T16:50:31.657512+00:00",
+        "end_time": "2026-10-29T16:50:54.728406+00:00"
+      },
+      {
+        "session_id": 101,
+        "record_count": 3,
+        "reason": "Insufficient length (3 < 30 steps)",
+        "start_time": "2026-10-29T16:51:03.323787+00:00",
+        "end_time": "2026-10-29T16:51:13.407622+00:00"
+      },
+      {
+        "session_id": 102,
+        "record_count": 4,
+        "reason": "Insufficient length (4 < 30 steps)",
+        "start_time": "2026-10-29T16:51:19.460711+00:00",
+        "end_time": "2026-10-29T16:51:35.175562+00:00"
+      },
+      {
+        "session_id": 103,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:51:42.645339+00:00",
+        "end_time": "2026-10-29T16:51:42.645339+00:00"
+      },
+      {
+        "session_id": 104,
+        "record_count": 5,
+        "reason": "Insufficient length (5 < 30 steps)",
+        "start_time": "2026-10-29T16:51:49.652438+00:00",
+        "end_time": "2026-10-29T16:52:09.568724+00:00"
+      },
+      {
+        "session_id": 105,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T16:52:15.606227+00:00",
+        "end_time": "2026-10-29T16:52:15.606227+00:00"
+      },
+      {
+        "session_id": 106,
+        "record_count": 4,
+        "reason": "Insufficient length (4 < 30 steps)",
+        "start_time": "2026-10-29T16:52:21.701097+00:00",
+        "end_time": "2026-10-29T16:52:38.631808+00:00"
+      },
+      {
+        "session_id": 107,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:52:46.603512+00:00",
+        "end_time": "2026-10-29T16:52:52.029424+00:00"
+      },
+      {
+        "session_id": 108,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T16:52:58.092667+00:00",
+        "end_time": "2026-10-29T16:53:03.913194+00:00"
+      },
+      {
+        "session_id": 109,
+        "record_count": 3,
+        "reason": "Insufficient length (3 < 30 steps)",
+        "start_time": "2026-10-29T16:53:11.340152+00:00",
+        "end_time": "2026-10-29T16:53:22.740686+00:00"
+      },
+      {
+        "session_id": 110,
+        "record_count": 22,
+        "reason": "Insufficient length (22 < 30 steps)",
+        "start_time": "2026-10-29T16:53:29.212523+00:00",
+        "end_time": "2026-10-29T16:55:12.120525+00:00"
+      },
+      {
+        "session_id": 111,
+        "record_count": 13,
+        "reason": "Insufficient length (13 < 30 steps)",
+        "start_time": "2026-10-29T16:55:19.366198+00:00",
+        "end_time": "2026-10-29T16:55:54.708562+00:00"
+      },
+      {
+        "session_id": 113,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:19:21.910756+00:00",
+        "end_time": "2026-10-29T17:19:21.910756+00:00"
+      },
+      {
+        "session_id": 114,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:19:36.820790+00:00",
+        "end_time": "2026-10-29T17:19:36.820790+00:00"
+      },
+      {
+        "session_id": 115,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:19:47.619198+00:00",
+        "end_time": "2026-10-29T17:19:47.619198+00:00"
+      },
+      {
+        "session_id": 116,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:19:59.760631+00:00",
+        "end_time": "2026-10-29T17:19:59.760631+00:00"
+      },
+      {
+        "session_id": 117,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:20:10.479276+00:00",
+        "end_time": "2026-10-29T17:20:10.479276+00:00"
+      },
+      {
+        "session_id": 118,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:20:24.001773+00:00",
+        "end_time": "2026-10-29T17:20:24.001773+00:00"
+      },
+      {
+        "session_id": 119,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:20:36.421553+00:00",
+        "end_time": "2026-10-29T17:20:36.421553+00:00"
+      },
+      {
+        "session_id": 120,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:20:48.197829+00:00",
+        "end_time": "2026-10-29T17:20:48.197829+00:00"
+      },
+      {
+        "session_id": 121,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:20:59.413920+00:00",
+        "end_time": "2026-10-29T17:20:59.413920+00:00"
+      },
+      {
+        "session_id": 122,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:21:11.159548+00:00",
+        "end_time": "2026-10-29T17:21:11.159548+00:00"
+      },
+      {
+        "session_id": 123,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:21:21.774560+00:00",
+        "end_time": "2026-10-29T17:21:21.774560+00:00"
+      },
+      {
+        "session_id": 124,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:21:32.120507+00:00",
+        "end_time": "2026-10-29T17:21:32.120507+00:00"
+      },
+      {
+        "session_id": 125,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:21:43.848634+00:00",
+        "end_time": "2026-10-29T17:21:43.848634+00:00"
+      },
+      {
+        "session_id": 126,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:21:57.311068+00:00",
+        "end_time": "2026-10-29T17:21:57.311068+00:00"
+      },
+      {
+        "session_id": 127,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:22:09.791898+00:00",
+        "end_time": "2026-10-29T17:22:09.791898+00:00"
+      },
+      {
+        "session_id": 128,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:22:19.395588+00:00",
+        "end_time": "2026-10-29T17:22:19.395588+00:00"
+      },
+      {
+        "session_id": 129,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:22:29.926977+00:00",
+        "end_time": "2026-10-29T17:22:29.926977+00:00"
+      },
+      {
+        "session_id": 130,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:22:41.007361+00:00",
+        "end_time": "2026-10-29T17:22:41.007361+00:00"
+      },
+      {
+        "session_id": 131,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:22:52.194367+00:00",
+        "end_time": "2026-10-29T17:22:52.194367+00:00"
+      },
+      {
+        "session_id": 132,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:23:03.125754+00:00",
+        "end_time": "2026-10-29T17:23:03.125754+00:00"
+      },
+      {
+        "session_id": 133,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:23:13.679026+00:00",
+        "end_time": "2026-10-29T17:23:13.679026+00:00"
+      },
+      {
+        "session_id": 136,
+        "record_count": 29,
+        "reason": "Insufficient length (29 < 30 steps)",
+        "start_time": "2026-10-29T17:48:06.150543+00:00",
+        "end_time": "2026-10-29T17:50:03.107956+00:00"
+      },
+      {
+        "session_id": 138,
+        "record_count": 16,
+        "reason": "Insufficient length (16 < 30 steps)",
+        "start_time": "2026-10-29T17:54:16.394349+00:00",
+        "end_time": "2026-10-29T17:55:24.394326+00:00"
+      },
+      {
+        "session_id": 139,
+        "record_count": 2,
+        "reason": "Insufficient length (2 < 30 steps)",
+        "start_time": "2026-10-29T17:55:39.679005+00:00",
+        "end_time": "2026-10-29T17:55:45.003592+00:00"
+      },
+      {
+        "session_id": 140,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:55:59.414972+00:00",
+        "end_time": "2026-10-29T17:55:59.414972+00:00"
+      },
+      {
+        "session_id": 141,
+        "record_count": 1,
+        "reason": "Insufficient length (1 < 30 steps)",
+        "start_time": "2026-10-29T17:56:15.675666+00:00",
+        "end_time": "2026-10-29T17:56:15.675666+00:00"
+      }
+    ]
+  },
+  "file_manifest": {
+    "windows_3sensor.npz": {
+      "shape": [
+        384,
+        30,
+        8
+      ],
+      "sha256": "4221df1eaa33d1def6d6b44ac45077a7ca3c5ef0c4e8bb9b18c4133831c9069d"
+    },
+    "windows_2sensor.npz": {
+      "shape": [
+        352,
+        30,
+        8
+      ],
+      "sha256": "287da33ee4bb58f70cacd40fc7e29b610aeb5137365d2596015265d1524bf15e"
+    },
+    "windows_combined.npz": {
+      "shape": [
+        736,
+        30,
+        8
+      ],
+      "sha256": "600968cdd1d57e295f4777ff9dcdee11fd6a7545f326b336ad5dffa778adc6da"
+    },
+    "window_manifest.csv": {
+      "rows": 736,
+      "sha256": "378669718711262d2d12061b6bfc09aed9748dbd3a772b29efbc71534bba0235"
+    },
+    "session_split_manifest.csv": {
+      "rows": 141,
+      "sha256": "de659dbf892737825059cb78f1f70d6144cecb87bb8880c100006377be210eb3"
+    },
+    "duplicate_audit.csv": {
+      "rows": 9,
+      "sha256": "7199c1d789d1701eeb087fbfcc7e54483e21cd55fbb35d0829760a62d8a4ec99"
+    },
+    "normalization_parameters.json": {
+      "sha256": "4c2de708ab1409c5cb8420423ba8a39dae5b8bd609ca8e62e83bfa7827dea96a"
+    }
+  },
+  "provenance_classification": {
+    "total_historical_extracted": 23207,
+    "confirmed_physical_records": 23194,
+    "synthetic_test_injection_records": 13,
+    "synthetic_records_in_windows": 0,
+    "physical_records_in_windows": 22080
+  }
+}

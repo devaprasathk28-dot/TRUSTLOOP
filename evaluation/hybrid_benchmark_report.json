@@ -1,0 +1,670 @@
+{
+  "report_name": "TRUSTLOOP AI/ML Baseline Evaluation",
+  "report_version": "1.0.0",
+  "baseline_tag": "v1_0_0",
+  "timestamp_utc": "2026-10-26T10:54:29.423174+00:00",
+  "duration_seconds": 149.39,
+  "evaluation_configuration": {
+    "base_seed": 42,
+    "experiments_per_class": 20,
+    "steps_per_experiment": 40,
+    "sensor_count": 3,
+    "warmup_steps": 10,
+    "split_ratios": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "total_experiments": 100,
+    "evaluated_test_experiments": 15,
+    "evaluated_test_samples": 450
+  },
+  "split_and_leakage_audit": {
+    "disjoint_split_verified": true,
+    "leakage_detected": false,
+    "train_experiments_count": 70,
+    "val_experiments_count": 15,
+    "test_experiments_count": 15,
+    "train_overlap_count": 0,
+    "val_overlap_count": 0,
+    "leakage_train_val": [],
+    "leakage_train_test": [],
+    "leakage_val_test": []
+  },
+  "model_metadata": {
+    "model_version": "1.0.0",
+    "algorithm": "RandomForestClassifier + Platt Sigmoid Calibration",
+    "model_sha256": "0c078d1df9151932a41d29c6cb245df3055656ae0941857af842fabca2f2b6f8",
+    "feature_count": 43,
+    "features_list": [
+      "has_sensor_3",
+      "num_valid_sensors",
+      "s1_valid",
+      "s2_valid",
+      "s3_valid",
+      "s1_temp_c",
+      "s2_temp_c",
+      "s3_temp_c",
+      "sensors_mean_c",
+      "sensors_median_c",
+      "sensors_span_c",
+      "diff_1_2_c",
+      "diff_1_3_c",
+      "diff_2_3_c",
+      "max_pairwise_diff_c",
+      "mean_pairwise_diff_c",
+      "exceeds_agreement_threshold",
+      "dt_s",
+      "s1_rate_c_s",
+      "s2_rate_c_s",
+      "s3_rate_c_s",
+      "max_abs_rate_c_s",
+      "rate_concordance",
+      "window_samples",
+      "window_duration_s",
+      "s1_rolling_mean_c",
+      "s2_rolling_mean_c",
+      "s3_rolling_mean_c",
+      "s1_rolling_std_c",
+      "s2_rolling_std_c",
+      "s3_rolling_std_c",
+      "s1_rolling_span_c",
+      "s2_rolling_span_c",
+      "s3_rolling_span_c",
+      "s1_flatline_indicator",
+      "s2_flatline_indicator",
+      "s3_flatline_indicator",
+      "drift_slope_1_2_c_s",
+      "drift_slope_max_c_s",
+      "seq_gap",
+      "is_packet_gap",
+      "is_reboot",
+      "is_stale"
+    ],
+    "is_calibrated": true,
+    "calibration_method": "Platt Sigmoid (validation prefit)"
+  },
+  "ml_classifier_baseline": {
+    "sample_count": 450,
+    "accuracy": 0.8267,
+    "macro_f1": 0.8364,
+    "weighted_f1": 0.8339,
+    "macro_precision": 0.8357,
+    "macro_recall": 0.8409,
+    "per_class_metrics": {
+      "NORMAL": {
+        "label_index": 0,
+        "support": 213,
+        "true_positives": 168,
+        "false_positives": 30,
+        "false_negatives": 45,
+        "true_negatives": 207,
+        "precision": 0.8485,
+        "recall": 0.7887,
+        "f1_score": 0.8175,
+        "false_positive_rate": 0.1266,
+        "false_negative_rate": 0.2113
+      },
+      "SENSOR_FAULT_DRIFT": {
+        "label_index": 1,
+        "support": 67,
+        "true_positives": 63,
+        "false_positives": 3,
+        "false_negatives": 4,
+        "true_negatives": 380,
+        "precision": 0.9545,
+        "recall": 0.9403,
+        "f1_score": 0.9474,
+        "false_positive_rate": 0.0078,
+        "false_negative_rate": 0.0597
+      },
+      "SENSOR_FAULT_FLATLINE": {
+        "label_index": 2,
+        "support": 56,
+        "true_positives": 29,
+        "false_positives": 44,
+        "false_negatives": 27,
+        "true_negatives": 350,
+        "precision": 0.3973,
+        "recall": 0.5179,
+        "f1_score": 0.4496,
+        "false_positive_rate": 0.1117,
+        "false_negative_rate": 0.4821
+      },
+      "SENSOR_FAULT_SPIKE": {
+        "label_index": 3,
+        "support": 47,
+        "true_positives": 45,
+        "false_positives": 1,
+        "false_negatives": 2,
+        "true_negatives": 402,
+        "precision": 0.9783,
+        "recall": 0.9574,
+        "f1_score": 0.9677,
+        "false_positive_rate": 0.0025,
+        "false_negative_rate": 0.0426
+      },
+      "REAL_EVENT_STEP": {
+        "label_index": 4,
+        "support": 67,
+        "true_positives": 67,
+        "false_positives": 0,
+        "false_negatives": 0,
+        "true_negatives": 383,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0
+      }
+    },
+    "confusion_matrix": {
+      "class_labels": [
+        "NORMAL",
+        "SENSOR_FAULT_DRIFT",
+        "SENSOR_FAULT_FLATLINE",
+        "SENSOR_FAULT_SPIKE",
+        "REAL_EVENT_STEP"
+      ],
+      "matrix": [
+        [
+          168,
+          1,
+          44,
+          0,
+          0
+        ],
+        [
+          3,
+          63,
+          0,
+          1,
+          0
+        ],
+        [
+          27,
+          0,
+          29,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          45,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          67
+        ]
+      ]
+    },
+    "calibration_metrics": {
+      "brier_score": 0.2726,
+      "expected_calibration_error": 0.0539,
+      "maximum_calibration_error": 0.1063,
+      "bin_count": 10,
+      "reliability_bins": [
+        {
+          "bin_idx": 0,
+          "range": [
+            0.0,
+            0.1
+          ],
+          "sample_count": 0,
+          "proportion": 0.0,
+          "accuracy": null,
+          "confidence": null,
+          "calibration_gap": null
+        },
+        {
+          "bin_idx": 1,
+          "range": [
+            0.1,
+            0.2
+          ],
+          "sample_count": 0,
+          "proportion": 0.0,
+          "accuracy": null,
+          "confidence": null,
+          "calibration_gap": null
+        },
+        {
+          "bin_idx": 2,
+          "range": [
+            0.2,
+            0.3
+          ],
+          "sample_count": 0,
+          "proportion": 0.0,
+          "accuracy": null,
+          "confidence": null,
+          "calibration_gap": null
+        },
+        {
+          "bin_idx": 3,
+          "range": [
+            0.3,
+            0.4
+          ],
+          "sample_count": 0,
+          "proportion": 0.0,
+          "accuracy": null,
+          "confidence": null,
+          "calibration_gap": null
+        },
+        {
+          "bin_idx": 4,
+          "range": [
+            0.4,
+            0.5
+          ],
+          "sample_count": 6,
+          "proportion": 0.0133,
+          "accuracy": 0.5,
+          "confidence": 0.4785,
+          "calibration_gap": 0.0215
+        },
+        {
+          "bin_idx": 5,
+          "range": [
+            0.5,
+            0.6
+          ],
+          "sample_count": 32,
+          "proportion": 0.0711,
+          "accuracy": 0.5,
+          "confidence": 0.5547,
+          "calibration_gap": 0.0547
+        },
+        {
+          "bin_idx": 6,
+          "range": [
+            0.6,
+            0.7
+          ],
+          "sample_count": 36,
+          "proportion": 0.08,
+          "accuracy": 0.75,
+          "confidence": 0.6437,
+          "calibration_gap": 0.1063
+        },
+        {
+          "bin_idx": 7,
+          "range": [
+            0.7,
+            0.8
+          ],
+          "sample_count": 46,
+          "proportion": 0.1022,
+          "accuracy": 0.8478,
+          "confidence": 0.7548,
+          "calibration_gap": 0.0931
+        },
+        {
+          "bin_idx": 8,
+          "range": [
+            0.8,
+            0.9
+          ],
+          "sample_count": 95,
+          "proportion": 0.2111,
+          "accuracy": 0.8316,
+          "confidence": 0.8623,
+          "calibration_gap": 0.0307
+        },
+        {
+          "bin_idx": 9,
+          "range": [
+            0.9,
+            1.0
+          ],
+          "sample_count": 235,
+          "proportion": 0.5222,
+          "accuracy": 0.8851,
+          "confidence": 0.9334,
+          "calibration_gap": 0.0483
+        }
+      ]
+    }
+  },
+  "comparative_engine_evaluation": {
+    "rule_only_engine": {
+      "overall_accuracy": 0.5178,
+      "abstention_rate": 0.1889,
+      "coverage": 0.8111,
+      "non_abstained_accuracy": 0.6384,
+      "false_alarms_count": 0,
+      "false_alarm_rate": 0.0,
+      "missed_events_count": 132,
+      "missed_event_rate": 0.557,
+      "decision_confusion_matrix": {
+        "labels": [
+          "NORMAL",
+          "SENSOR FAULT",
+          "REAL EVENT",
+          "UNCERTAIN"
+        ],
+        "matrix": [
+          [
+            213,
+            0,
+            0,
+            0
+          ],
+          [
+            65,
+            20,
+            0,
+            85
+          ],
+          [
+            67,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "ml_only_model": {
+      "overall_accuracy": 0.8333,
+      "abstention_rate": 0.0,
+      "coverage": 1.0,
+      "non_abstained_accuracy": 0.8333,
+      "false_alarms_count": 45,
+      "false_alarm_rate": 0.2113,
+      "missed_events_count": 30,
+      "missed_event_rate": 0.1266,
+      "decision_confusion_matrix": {
+        "labels": [
+          "NORMAL",
+          "SENSOR FAULT",
+          "REAL EVENT",
+          "UNCERTAIN"
+        ],
+        "matrix": [
+          [
+            168,
+            45,
+            0,
+            0
+          ],
+          [
+            30,
+            140,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            67,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "hybrid_arbiter": {
+      "overall_accuracy": 0.7267,
+      "abstention_rate": 0.2089,
+      "coverage": 0.7911,
+      "non_abstained_accuracy": 0.9185,
+      "false_alarms_count": 0,
+      "false_alarm_rate": 0.0,
+      "missed_events_count": 29,
+      "missed_event_rate": 0.1224,
+      "decision_confusion_matrix": {
+        "labels": [
+          "NORMAL",
+          "SENSOR FAULT",
+          "REAL EVENT",
+          "UNCERTAIN"
+        ],
+        "matrix": [
+          [
+            209,
+            0,
+            0,
+            4
+          ],
+          [
+            29,
+            93,
+            0,
+            48
+          ],
+          [
+            0,
+            0,
+            25,
+            42
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "cross_engine_events": {
+      "total_conflicts_count": 234,
+      "concordant_decisions_count": 266,
+      "safety_overrides_count": 184,
+      "override_samples_sample": [
+        {
+          "sample_idx": 14,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.7553,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 15,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.727,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 17,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.7381,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 18,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.7111,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 22,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.8521,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 23,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.9003,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 24,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.8902,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 25,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.8873,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 26,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.8982,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        },
+        {
+          "sample_idx": 27,
+          "scenario": "SENSOR_FAULT_SPIKE",
+          "ground_truth": "SENSOR FAULT",
+          "rule_decision": "UNCERTAIN",
+          "ml_prediction": "SENSOR_FAULT_SPIKE",
+          "ml_confidence": 0.9118,
+          "hybrid_decision": "SENSOR FAULT",
+          "arbiter_reason": "Confirmed SENSOR FAULT: ML identified SENSOR_FAULT_SPIKE"
+        }
+      ]
+    }
+  },
+  "latency_and_throughput": {
+    "feature_extraction": {
+      "sample_count": 450,
+      "samples_timed": 450,
+      "mean_ms": 0.118,
+      "median_p50_ms": 0.109,
+      "p95_ms": 0.182,
+      "p99_ms": 0.232,
+      "min_ms": 0.047,
+      "max_ms": 0.563,
+      "std_dev_ms": 0.043,
+      "throughput_samples_per_sec": 8445.9
+    },
+    "ml_model_inference": {
+      "sample_count": 450,
+      "samples_timed": 450,
+      "mean_ms": 330.494,
+      "median_p50_ms": 315.353,
+      "p95_ms": 580.545,
+      "p99_ms": 636.916,
+      "min_ms": 126.771,
+      "max_ms": 686.456,
+      "std_dev_ms": 155.056,
+      "throughput_samples_per_sec": 3.0
+    },
+    "rule_engine_assessment": {
+      "sample_count": 450,
+      "samples_timed": 450,
+      "mean_ms": 0.233,
+      "median_p50_ms": 0.215,
+      "p95_ms": 0.373,
+      "p99_ms": 0.464,
+      "min_ms": 0.109,
+      "max_ms": 0.855,
+      "std_dev_ms": 0.076,
+      "throughput_samples_per_sec": 4290.5
+    },
+    "hybrid_end_to_end": {
+      "sample_count": 450,
+      "samples_timed": 450,
+      "mean_ms": 330.921,
+      "median_p50_ms": 315.767,
+      "p95_ms": 580.957,
+      "p99_ms": 637.38,
+      "min_ms": 127.083,
+      "max_ms": 686.937,
+      "std_dev_ms": 155.079,
+      "throughput_samples_per_sec": 3.0
+    }
+  },
+  "scenario_breakdown": {
+    "NORMAL": {
+      "total_samples": 90,
+      "rule_correct": 90,
+      "ml_correct": 82,
+      "hybrid_correct": 89,
+      "rule_uncertain": 0,
+      "hybrid_uncertain": 1
+    },
+    "SENSOR_FAULT_DRIFT": {
+      "total_samples": 90,
+      "rule_correct": 23,
+      "ml_correct": 75,
+      "hybrid_correct": 55,
+      "rule_uncertain": 38,
+      "hybrid_uncertain": 32
+    },
+    "SENSOR_FAULT_FLATLINE": {
+      "total_samples": 90,
+      "rule_correct": 54,
+      "ml_correct": 53,
+      "hybrid_correct": 51,
+      "rule_uncertain": 0,
+      "hybrid_uncertain": 13
+    },
+    "SENSOR_FAULT_SPIKE": {
+      "total_samples": 90,
+      "rule_correct": 43,
+      "ml_correct": 84,
+      "hybrid_correct": 84,
+      "rule_uncertain": 47,
+      "hybrid_uncertain": 6
+    },
+    "REAL_EVENT_STEP": {
+      "total_samples": 90,
+      "rule_correct": 23,
+      "ml_correct": 81,
+      "hybrid_correct": 48,
+      "rule_uncertain": 0,
+      "hybrid_uncertain": 42
+    }
+  },
+  "scientific_disclaimer": "Evaluation conducted strictly on synthetic multi-trial experiments generated from DS18B20 physical and fault simulation. Metrics quantify statistical and algorithmic separation on synthetic dynamics and do NOT represent validated real-world field performance or empirical operational reliability."
+}

@@ -21,6 +21,8 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from app.model import ModelManager
+
 # Ensure repository root is on sys.path
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -131,6 +133,9 @@ class OverviewSummary(BaseModel):
     latest_incident: Optional[Dict[str, Any]] = None
     simulated_records_count: int = 0
     physical_records_count: int = 0
+    model_status: Optional[str] = "LOADED"
+    model_version: Optional[str] = None
+    model_f1_score: Optional[float] = None
 
 
 class DeviceSummary(BaseModel):
@@ -144,6 +149,8 @@ class DeviceSummary(BaseModel):
     sensor_1_valid: Optional[bool]
     sensor_2_c: Optional[float]
     sensor_2_valid: Optional[bool]
+    sensor_3_c: Optional[float] = None
+    sensor_3_valid: Optional[bool] = None
     temp_diff_c: Optional[float]
     latest_decision: Optional[str]
     latest_reliability_score: Optional[float]
@@ -162,6 +169,8 @@ class TelemetryPoint(BaseModel):
     sensor_1_valid: Optional[bool]
     sensor_2_c: Optional[float]
     sensor_2_valid: Optional[bool]
+    sensor_3_c: Optional[float] = None
+    sensor_3_valid: Optional[bool] = None
     temp_diff_c: Optional[float]
     is_valid_reading: bool
     validation_status: Optional[str] = "VALID"
@@ -191,11 +200,21 @@ class AssessmentItem(BaseModel):
     diagnostics: Dict[str, Any]
     sensor_1_c: Optional[float] = None
     sensor_2_c: Optional[float] = None
+    sensor_3_c: Optional[float] = None
     seq: Optional[int] = None
     validation_status: Optional[str] = None
     validation_reason: Optional[str] = None
     is_ingestion_fault: bool = False
     is_simulated: bool = False
+    # Hybrid AI/ML Fields (Optional, backward-compatible)
+    hybrid_decision: Optional[str] = None
+    rule_decision: Optional[str] = None
+    ml_predicted_class: Optional[str] = None
+    ml_confidence: Optional[float] = None
+    ml_is_calibrated: Optional[bool] = None
+    ml_model_version: Optional[str] = None
+    ml_latency_ms: Optional[float] = None
+    arbiter_reason: Optional[str] = None
 
 
 class EventHistoryItem(BaseModel):
@@ -338,17 +357,14 @@ def get_overview():
         online_devices = 0
         for dev in device_rows:
             nid = dev["node_id"]
-            is_sim_dev = bool("sim" in nid.lower() or "demo" in nid.lower())
-            if is_sim_dev:
-                # Simulated devices do not count toward physical online fleet
-                continue
             last_phys = conn.execute(f"""
                 SELECT received_at FROM sensor_messages
                 WHERE node_id = ? AND {SQL_PHYSICAL_WHERE}
                 ORDER BY id DESC LIMIT 1
             """, (nid,)).fetchone()
             phys_seen = last_phys["received_at"] if last_phys else None
-            if phys_seen:
+            is_sim_dev = bool("sim" in nid.lower() or "demo" in nid.lower() or phys_seen is None)
+            if not is_sim_dev and phys_seen:
                 try:
                     dt = datetime.fromisoformat(phys_seen)
                     if (now_utc - dt).total_seconds() <= ONLINE_THRESHOLD_SECONDS:
@@ -427,11 +443,18 @@ def get_overview():
                 "is_ingestion_fault": latest_inc_row["validation_status"] == "INVALID" or not latest_inc_row["node_id"],
             }
 
-        # is_live_data strictly requires physical hardware within freshness window
+        # is_live_data indicates whether active physical telemetry is streaming within freshness window
         is_live_data = (
             physical_freshness_seconds is not None
             and physical_freshness_seconds <= ONLINE_THRESHOLD_SECONDS
         )
+
+        # Model health & version summary
+        model_meta = ModelManager.get_instance().get_status()
+        model_status = model_meta.get("status", "UNAVAILABLE")
+        model_version = model_meta.get("model_version")
+        test_metrics = model_meta.get("test_metrics") or {}
+        model_f1 = test_metrics.get("f1_macro")
 
         return OverviewSummary(
             gateway_status=gateway_status,
@@ -449,6 +472,9 @@ def get_overview():
             latest_incident=latest_incident,
             simulated_records_count=sim_records,
             physical_records_count=phys_records,
+            model_status=model_status,
+            model_version=model_version,
+            model_f1_score=model_f1,
         )
     finally:
         conn.close()
@@ -474,7 +500,8 @@ def get_devices():
             # Latest message
             latest_msg = conn.execute("""
                 SELECT id, received_at, sequence_number, uptime_ms,
-                       sensor_1_c, sensor_1_valid, sensor_2_c, sensor_2_valid, raw_payload
+                       sensor_1_c, sensor_1_valid, sensor_2_c, sensor_2_valid,
+                       sensor_3_c, sensor_3_valid, raw_payload
                 FROM sensor_messages
                 WHERE node_id = ?
                 ORDER BY id DESC
@@ -532,6 +559,8 @@ def get_devices():
 
             s1 = latest_msg["sensor_1_c"] if latest_msg else None
             s2 = latest_msg["sensor_2_c"] if latest_msg else None
+            s3 = latest_msg["sensor_3_c"] if latest_msg and "sensor_3_c" in latest_msg.keys() else None
+            s3_val = bool(latest_msg["sensor_3_valid"]) if latest_msg and "sensor_3_valid" in latest_msg.keys() and latest_msg["sensor_3_valid"] is not None else None
             diff = abs(s1 - s2) if s1 is not None and s2 is not None else None
 
             devices.append(
@@ -546,6 +575,8 @@ def get_devices():
                     sensor_1_valid=bool(latest_msg["sensor_1_valid"]) if latest_msg and latest_msg["sensor_1_valid"] is not None else None,
                     sensor_2_c=s2,
                     sensor_2_valid=bool(latest_msg["sensor_2_valid"]) if latest_msg and latest_msg["sensor_2_valid"] is not None else None,
+                    sensor_3_c=s3,
+                    sensor_3_valid=s3_val,
                     temp_diff_c=round(diff, 3) if diff is not None else None,
                     latest_decision=latest_assess["decision"] if latest_assess else None,
                     latest_reliability_score=latest_assess["reliability_score"] if latest_assess else None,
@@ -580,6 +611,7 @@ def get_telemetry(
         query = """
             SELECT id, received_at, node_id, sequence_number, uptime_ms,
                    sensor_1_c, sensor_1_valid, sensor_2_c, sensor_2_valid,
+                   sensor_3_c, sensor_3_valid,
                    validation_status, validation_reason, raw_payload
             FROM sensor_messages
             WHERE 1=1
@@ -606,8 +638,10 @@ def get_telemetry(
         for r in reversed(rows):  # Return in chronological order
             s1 = r["sensor_1_c"]
             s2 = r["sensor_2_c"]
+            s3 = r["sensor_3_c"] if "sensor_3_c" in r.keys() else None
+            s3_val = bool(r["sensor_3_valid"]) if "sensor_3_valid" in r.keys() and r["sensor_3_valid"] is not None else None
             diff = abs(s1 - s2) if s1 is not None and s2 is not None else None
-            is_valid = r["validation_status"] == "VALID"
+            is_valid = r["validation_status"] in ("VALID", "WARNING")
             curr_seq = r["sequence_number"]
             curr_time = r["received_at"]
 
@@ -641,6 +675,8 @@ def get_telemetry(
                     sensor_1_valid=bool(r["sensor_1_valid"]) if r["sensor_1_valid"] is not None else None,
                     sensor_2_c=s2,
                     sensor_2_valid=bool(r["sensor_2_valid"]) if r["sensor_2_valid"] is not None else None,
+                    sensor_3_c=s3,
+                    sensor_3_valid=s3_val,
                     temp_diff_c=round(diff, 3) if diff is not None else None,
                     is_valid_reading=is_valid,
                     validation_status=r["validation_status"],
@@ -669,7 +705,7 @@ def get_assessments(
             SELECT ra.id, ra.message_id, ra.received_at, ra.node_id,
                    ra.decision, ra.reliability_score, ra.primary_reason,
                    ra.reasons, ra.diagnostics_json,
-                   sm.sensor_1_c, sm.sensor_2_c, sm.sequence_number,
+                   sm.sensor_1_c, sm.sensor_2_c, sm.sensor_3_c, sm.sequence_number,
                    sm.validation_status, sm.validation_reason, sm.raw_payload
             FROM reliability_assessments ra
             LEFT JOIN sensor_messages sm ON ra.message_id = sm.id
@@ -744,6 +780,16 @@ def get_assessments(
             )
             is_sim = is_simulated_payload(r["raw_payload"], nid)
 
+            hyb = diagnostics.get("hybrid", {}) if isinstance(diagnostics, dict) else {}
+            hybrid_dec = hyb.get("final_decision") or r["decision"]
+            rule_dec = hyb.get("rule_decision") or r["decision"]
+            ml_pred_class = hyb.get("ml_decision")
+            ml_conf = hyb.get("ml_confidence")
+            ml_cal = hyb.get("ml_is_calibrated")
+            ml_ver = hyb.get("model_version")
+            ml_lat = hyb.get("ml_latency_ms")
+            arb_reason = hyb.get("arbiter_reason")
+
             assessments.append(
                 AssessmentItem(
                     id=r["id"],
@@ -758,11 +804,20 @@ def get_assessments(
                     diagnostics=diagnostics,
                     sensor_1_c=r["sensor_1_c"],
                     sensor_2_c=r["sensor_2_c"],
+                    sensor_3_c=r["sensor_3_c"] if "sensor_3_c" in r.keys() else None,
                     seq=r["sequence_number"],
                     validation_status=val_status,
                     validation_reason=val_reason,
                     is_ingestion_fault=is_ingestion,
                     is_simulated=is_sim,
+                    hybrid_decision=hybrid_dec,
+                    rule_decision=rule_dec,
+                    ml_predicted_class=ml_pred_class,
+                    ml_confidence=ml_conf,
+                    ml_is_calibrated=ml_cal,
+                    ml_model_version=ml_ver,
+                    ml_latency_ms=ml_lat,
+                    arbiter_reason=arb_reason,
                 )
             )
 
@@ -967,6 +1022,129 @@ def reset_simulator():
     from app.simulate import simulator
     simulator.reset()
     return simulator.get_status()
+
+
+@app.get("/api/model/status")
+def get_model_status():
+    """Return model runtime status, version, and training metrics."""
+    status = ModelManager.get_instance().get_status()
+    try:
+        from app.anomaly import AnomalyDetector
+        status["anomaly_detector"] = AnomalyDetector.get_instance().get_status()
+    except Exception:
+        status["anomaly_detector"] = {"status": "UNAVAILABLE"}
+    try:
+        from app.temporal import TemporalIntelligenceEngine
+        status["temporal_engine"] = {"status": "ACTIVE", "tracked_nodes": len(TemporalIntelligenceEngine.get_instance().nodes)}
+    except Exception:
+        status["temporal_engine"] = {"status": "UNAVAILABLE"}
+    try:
+        from app.network_health import NetworkHealthMonitor
+        status["network_health_monitor"] = {"status": "ACTIVE", "tracked_nodes": len(NetworkHealthMonitor.get_instance().nodes)}
+    except Exception:
+        status["network_health_monitor"] = {"status": "UNAVAILABLE"}
+    return status
+
+
+@app.get("/api/temporal/status")
+def get_temporal_status():
+    """Return status of Temporal Intelligence Engine."""
+    try:
+        from app.temporal import TemporalIntelligenceEngine
+        engine = TemporalIntelligenceEngine.get_instance()
+        return {
+            "status": "ACTIVE",
+            "capabilities": ["EWMA", "CUSUM", "ChangePoint", "SpikeRecovery", "RollingVarianceFlatline"],
+            "tracked_nodes_count": len(engine.nodes),
+        }
+    except Exception as exc:
+        return {"status": "ERROR", "error": str(exc)}
+
+
+@app.get("/api/network/status")
+def get_network_health_status():
+    """Return status of Network Health Monitor."""
+    try:
+        from app.network_health import NetworkHealthMonitor
+        mon = NetworkHealthMonitor.get_instance()
+        return {
+            "status": "ACTIVE",
+            "capabilities": ["SequenceGaps", "BurstLoss", "StaleTelemetry", "ReconnectionHandling", "WindowedDropRate"],
+            "tracked_nodes_count": len(mon.nodes),
+        }
+    except Exception as exc:
+        return {"status": "ERROR", "error": str(exc)}
+
+
+@app.get("/api/model/anomaly/status")
+def get_anomaly_model_status():
+    """Return unsupervised anomaly detection model status, threshold, and metrics."""
+    try:
+        from app.anomaly import AnomalyDetector
+        return AnomalyDetector.get_instance().get_status()
+    except Exception as exc:
+        return {"status": "ERROR", "error": str(exc), "algorithm": "IsolationForest"}
+
+
+@app.get("/api/model/anomaly/evaluation")
+def get_anomaly_evaluation():
+    """Return unsupervised anomaly benchmark report."""
+    report_path = ROOT / "evaluation" / "baselines" / "anomaly_v1_0_0" / "anomaly_report.json"
+    if report_path.exists():
+        try:
+            with open(report_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Failed to read anomaly benchmark: {exc}")
+    eval_root = ROOT / "evaluation" / "anomaly_benchmark_report.json"
+    if eval_root.exists():
+        try:
+            with open(eval_root, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    raise HTTPException(status_code=404, detail="Anomaly evaluation report not found. Run app/evaluate_anomaly.py first.")
+
+
+@app.get("/api/model/evaluation")
+def get_model_evaluation():
+    """Return comparative held-out benchmark report."""
+    report_path = ROOT / "evaluation" / "hybrid_benchmark_report.json"
+    if report_path.exists():
+        try:
+            with open(report_path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as exc:
+            pass
+    meta = ModelManager.get_instance().metadata
+    if meta and "test_metrics" in meta:
+        return meta
+    return {"status": "NO_EVALUATION_REPORT", "message": "Benchmark report not yet generated"}
+
+
+@app.get("/api/model/baseline")
+def get_model_baseline():
+    """Return versioned, leakage-free AI/ML baseline evaluation report."""
+    baseline_dir = ROOT / "evaluation" / "baselines"
+    v1_report = baseline_dir / "baseline_v1_0_0" / "baseline_report.json"
+    if v1_report.exists():
+        try:
+            with open(v1_report, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"Failed to read baseline report: {exc}")
+
+    # Fallback to any existing baseline report in baselines directory
+    if baseline_dir.exists():
+        candidates = sorted(baseline_dir.glob("*/baseline_report.json"), reverse=True)
+        if candidates:
+            try:
+                with open(candidates[0], "r", encoding="utf-8") as f:
+                    return json.load(f)
+            except Exception as exc:
+                raise HTTPException(status_code=500, detail=f"Failed to read baseline report: {exc}")
+
+    raise HTTPException(status_code=404, detail="Baseline evaluation report not found. Run app/baseline_eval.py first.")
 
 
 # Mount compiled frontend static bundle if available

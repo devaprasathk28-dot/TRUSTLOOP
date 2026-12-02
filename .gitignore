@@ -42,12 +42,29 @@ logs/*.log
 .env.*.local
 *.pem
 *.key
+firmware/**/secrets.h
 
 # IDE and OS metadata
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Backup and temporary files
+*.bak
+*.bak_*
+*.bak.*
+data/*.bak*
+
+# Step audit reports and unwanted template READMEs
+step4_*.md
+evaluation/step3_1_benchmark_report.*
+evaluation/baselines/step3_1/
+evaluation/baselines/step3_2/
+evaluation/baselines/step3_3/
+evaluation/baselines/step3_4/
+evaluation/baselines/step3_5/
+frontend/README.md
 
 # Evaluation evidence (explicitly preserved for reproducibility)
 !evaluation/

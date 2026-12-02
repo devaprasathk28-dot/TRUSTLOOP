@@ -1,0 +1,206 @@
+{
+  "PCA_vs_Engineered": {
+    "model_1": "PCA",
+    "model_2": "Engineered",
+    "bootstrap_paired": {
+      "observed_delta_acc": 0.025,
+      "ci_95_delta_acc": [
+        -0.0917,
+        0.1333
+      ],
+      "bootstrap_p_acc": 0.7144,
+      "observed_delta_macro_f1": 0.0298,
+      "ci_95_delta_macro_f1": [
+        -0.0743,
+        0.1348
+      ],
+      "bootstrap_p_macro_f1": 0.5698
+    },
+    "mcnemar_test": {
+      "b_model1_correct_model2_wrong": 25,
+      "c_model1_wrong_model2_correct": 22,
+      "n_discordant_pairs": 47,
+      "mcnemar_exact_p_value": 0.7708669945730263
+    },
+    "holm_bonferroni_f1": {
+      "rank": 6,
+      "alpha_adjusted": 0.05,
+      "is_statistically_significant": false
+    },
+    "holm_bonferroni_accuracy": {
+      "rank": 6,
+      "alpha_adjusted": 0.05,
+      "is_statistically_significant": false
+    }
+  },
+  "PCA_vs_TCN-D16": {
+    "model_1": "PCA",
+    "model_2": "TCN-D16",
+    "bootstrap_paired": {
+      "observed_delta_acc": 0.175,
+      "ci_95_delta_acc": [
+        0.075,
+        0.275
+      ],
+      "bootstrap_p_acc": 0.0016,
+      "observed_delta_macro_f1": 0.1725,
+      "ci_95_delta_macro_f1": [
+        0.0708,
+        0.2773
+      ],
+      "bootstrap_p_macro_f1": 0.0016
+    },
+    "mcnemar_test": {
+      "b_model1_correct_model2_wrong": 32,
+      "c_model1_wrong_model2_correct": 11,
+      "n_discordant_pairs": 43,
+      "mcnemar_exact_p_value": 0.001913961001264397
+    },
+    "holm_bonferroni_f1": {
+      "rank": 3,
+      "alpha_adjusted": 0.0125,
+      "is_statistically_significant": true
+    },
+    "holm_bonferroni_accuracy": {
+      "rank": 3,
+      "alpha_adjusted": 0.0125,
+      "is_statistically_significant": true
+    }
+  },
+  "PCA_vs_TCN-D8": {
+    "model_1": "PCA",
+    "model_2": "TCN-D8",
+    "bootstrap_paired": {
+      "observed_delta_acc": 0.2083,
+      "ci_95_delta_acc": [
+        0.1083,
+        0.3083
+      ],
+      "bootstrap_p_acc": 0.0002,
+      "observed_delta_macro_f1": 0.2144,
+      "ci_95_delta_macro_f1": [
+        0.1163,
+        0.3134
+      ],
+      "bootstrap_p_macro_f1": 0.0002
+    },
+    "mcnemar_test": {
+      "b_model1_correct_model2_wrong": 33,
+      "c_model1_wrong_model2_correct": 8,
+      "n_discordant_pairs": 41,
+      "mcnemar_exact_p_value": 0.00011222142620681552
+    },
+    "holm_bonferroni_f1": {
+      "rank": 1,
+      "alpha_adjusted": 0.008333,
+      "is_statistically_significant": true
+    },
+    "holm_bonferroni_accuracy": {
+      "rank": 1,
+      "alpha_adjusted": 0.008333,
+      "is_statistically_significant": true
+    }
+  },
+  "Engineered_vs_TCN-D16": {
+    "model_1": "Engineered",
+    "model_2": "TCN-D16",
+    "bootstrap_paired": {
+      "observed_delta_acc": 0.15,
+      "ci_95_delta_acc": [
+        0.0417,
+        0.2583
+      ],
+      "bootstrap_p_acc": 0.0084,
+      "observed_delta_macro_f1": 0.1426,
+      "ci_95_delta_macro_f1": [
+        0.0459,
+        0.2438
+      ],
+      "bootstrap_p_macro_f1": 0.0042
+    },
+    "mcnemar_test": {
+      "b_model1_correct_model2_wrong": 31,
+      "c_model1_wrong_model2_correct": 13,
+      "n_discordant_pairs": 44,
+      "mcnemar_exact_p_value": 0.009559878856634896
+    },
+    "holm_bonferroni_f1": {
+      "rank": 4,
+      "alpha_adjusted": 0.016667,
+      "is_statistically_significant": true
+    },
+    "holm_bonferroni_accuracy": {
+      "rank": 4,
+      "alpha_adjusted": 0.016667,
+      "is_statistically_significant": true
+    }
+  },
+  "Engineered_vs_TCN-D8": {
+    "model_1": "Engineered",
+    "model_2": "TCN-D8",
+    "bootstrap_paired": {
+      "observed_delta_acc": 0.1833,
+      "ci_95_delta_acc": [
+        0.0833,
+        0.2833
+      ],
+      "bootstrap_p_acc": 0.0004,
+      "observed_delta_macro_f1": 0.1846,
+      "ci_95_delta_macro_f1": [
+        0.0918,
+        0.2771
+      ],
+      "bootstrap_p_macro_f1": 0.0004
+    },
+    "mcnemar_test": {
+      "b_model1_correct_model2_wrong": 31,
+      "c_model1_wrong_model2_correct": 9,
+      "n_discordant_pairs": 40,
+      "mcnemar_exact_p_value": 0.0006795482549932785
+    },
+    "holm_bonferroni_f1": {
+      "rank": 2,
+      "alpha_adjusted": 0.01,
+      "is_statistically_significant": true
+    },
+    "holm_bonferroni_accuracy": {
+      "rank": 2,
+      "alpha_adjusted": 0.01,
+      "is_statistically_significant": true
+    }
+  },
+  "TCN-D16_vs_TCN-D8": {
+    "model_1": "TCN-D16",
+    "model_2": "TCN-D8",
+    "bootstrap_paired": {
+      "observed_delta_acc": 0.0333,
+      "ci_95_delta_acc": [
+        -0.0417,
+        0.1083
+      ],
+      "bootstrap_p_acc": 0.4544,
+      "observed_delta_macro_f1": 0.042,
+      "ci_95_delta_macro_f1": [
+        -0.0278,
+        0.1142
+      ],
+      "bootstrap_p_macro_f1": 0.2432
+    },
+    "mcnemar_test": {
+      "b_model1_correct_model2_wrong": 13,
+      "c_model1_wrong_model2_correct": 9,
+      "n_discordant_pairs": 22,
+      "mcnemar_exact_p_value": 0.5234670639038086
+    },
+    "holm_bonferroni_f1": {
+      "rank": 5,
+      "alpha_adjusted": 0.025,
+      "is_statistically_significant": false
+    },
+    "holm_bonferroni_accuracy": {
+      "rank": 5,
+      "alpha_adjusted": 0.025,
+      "is_statistically_significant": false
+    }
+  }
+}

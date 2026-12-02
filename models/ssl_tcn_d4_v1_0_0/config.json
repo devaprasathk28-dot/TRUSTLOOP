@@ -1,0 +1,21 @@
+{
+  "model_version": "ssl_tcn_d4_v1_0_0",
+  "latent_dimension": 4,
+  "architecture": "Causal TCN Autoencoder",
+  "normalization": "CausalLayerNorm1d",
+  "total_parameters": 28639,
+  "receptive_field_timesteps": 61,
+  "random_seed": 42,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "max_epochs": 60,
+  "early_stopping_patience": 12,
+  "best_epoch": 46,
+  "best_val_loss": 0.16816887627524066,
+  "initial_train_loss": 0.785373433645594,
+  "final_train_loss": 0.01823281682378739,
+  "initial_val_loss": 0.6279769116137401,
+  "final_val_loss": 0.17115907671760364,
+  "training_duration_s": 28.66
+}

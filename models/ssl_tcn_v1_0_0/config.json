@@ -1,0 +1,23 @@
+{
+  "model_version": "ssl_tcn_v1_0_0",
+  "architecture": "Causal TCN Autoencoder",
+  "normalization": "CausalLayerNorm1d",
+  "total_parameters": 37579,
+  "receptive_field_timesteps": 61,
+  "latent_dimension": 16,
+  "random_seed": 42,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0001,
+  "max_epochs": 60,
+  "early_stopping_patience": 12,
+  "best_epoch": 52,
+  "best_val_loss": 0.16437163437346378,
+  "initial_train_loss": 0.6771422818251188,
+  "final_train_loss": 0.015565512176174735,
+  "initial_val_loss": 0.4078129490455949,
+  "final_val_loss": 0.16549263661166272,
+  "training_duration_s": 28.34,
+  "pytorch_version": "2.10.0+cpu",
+  "dataset_version": "ssl_v1_0_0"
+}

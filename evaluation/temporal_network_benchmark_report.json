@@ -1,0 +1,158 @@
+{
+  "report_name": "TRUSTLOOP Step 3 Temporal Intelligence & Network Health Benchmark",
+  "report_version": "3.0.0",
+  "benchmark_tag": "step3_temporal_network_v1_0_0",
+  "timestamp_utc": "2026-10-30T14:30:13.342118+00:00",
+  "duration_seconds": 80.1,
+  "total_test_samples": 1200,
+  "scenarios_evaluated_count": 8,
+  "comparative_metrics": {
+    "deterministic_rules": {
+      "sample_count": 1200,
+      "true_positives": 90,
+      "false_positives": 5,
+      "false_negatives": 215,
+      "true_negatives": 890,
+      "precision": 0.9474,
+      "recall_detection_rate": 0.2951,
+      "positive_class_f1": 0.45,
+      "negative_class_f1": 0.89,
+      "macro_f1": 0.67,
+      "false_alarm_rate": 0.0056,
+      "false_negative_rate": 0.7049,
+      "latency_p50_ms": 0.087,
+      "latency_p95_ms": 0.16,
+      "latency_p99_ms": 0.245,
+      "throughput_samples_per_sec": 10909.6
+    },
+    "supervised_random_forest": {
+      "sample_count": 1200,
+      "true_positives": 178,
+      "false_positives": 349,
+      "false_negatives": 127,
+      "true_negatives": 546,
+      "precision": 0.3378,
+      "recall_detection_rate": 0.5836,
+      "positive_class_f1": 0.4279,
+      "negative_class_f1": 0.6964,
+      "macro_f1": 0.5622,
+      "false_alarm_rate": 0.3899,
+      "false_negative_rate": 0.4164,
+      "latency_p50_ms": 51.859,
+      "latency_p95_ms": 91.861,
+      "latency_p99_ms": 108.315,
+      "throughput_samples_per_sec": 16.9
+    },
+    "unsupervised_isolation_forest": {
+      "sample_count": 1200,
+      "true_positives": 177,
+      "false_positives": 109,
+      "false_negatives": 128,
+      "true_negatives": 786,
+      "precision": 0.6189,
+      "recall_detection_rate": 0.5803,
+      "positive_class_f1": 0.599,
+      "negative_class_f1": 0.869,
+      "macro_f1": 0.734,
+      "false_alarm_rate": 0.1218,
+      "false_negative_rate": 0.4197,
+      "latency_p50_ms": 6.695,
+      "latency_p95_ms": 9.901,
+      "latency_p99_ms": 14.177,
+      "throughput_samples_per_sec": 139.0
+    },
+    "step3_temporal_network_hybrid": {
+      "sample_count": 1200,
+      "true_positives": 244,
+      "false_positives": 202,
+      "false_negatives": 61,
+      "true_negatives": 693,
+      "precision": 0.5471,
+      "recall_detection_rate": 0.8,
+      "positive_class_f1": 0.6498,
+      "negative_class_f1": 0.8405,
+      "macro_f1": 0.7452,
+      "false_alarm_rate": 0.2257,
+      "false_negative_rate": 0.2,
+      "latency_p50_ms": 59.107,
+      "latency_p95_ms": 101.551,
+      "latency_p99_ms": 120.698,
+      "throughput_samples_per_sec": 15.0
+    }
+  },
+  "scenario_breakdown": {
+    "NORMAL_STABLE": {
+      "samples": 150,
+      "true_anomalies": 0,
+      "is_benign_nominal": true,
+      "rules_flagged_rate": 0.0,
+      "rf_flagged_rate": 0.08,
+      "isolation_forest_flagged_rate": 0.0,
+      "step3_hybrid_flagged_rate": 0.0
+    },
+    "HIGH_AMBIENT_VALID": {
+      "samples": 150,
+      "true_anomalies": 0,
+      "is_benign_nominal": true,
+      "rules_flagged_rate": 0.0,
+      "rf_flagged_rate": 1.0,
+      "isolation_forest_flagged_rate": 0.0067,
+      "step3_hybrid_flagged_rate": 0.66
+    },
+    "GRADUAL_SENSOR_DRIFT": {
+      "samples": 150,
+      "true_anomalies": 100,
+      "is_benign_nominal": false,
+      "rules_flagged_rate": 0.0,
+      "rf_flagged_rate": 0.6067,
+      "isolation_forest_flagged_rate": 0.56,
+      "step3_hybrid_flagged_rate": 0.46
+    },
+    "FROZEN_SENSOR_FLATLINE": {
+      "samples": 150,
+      "true_anomalies": 110,
+      "is_benign_nominal": false,
+      "rules_flagged_rate": 0.0,
+      "rf_flagged_rate": 0.5133,
+      "isolation_forest_flagged_rate": 0.42,
+      "step3_hybrid_flagged_rate": 0.5667
+    },
+    "INTERMITTENT_SPIKES": {
+      "samples": 150,
+      "true_anomalies": 20,
+      "is_benign_nominal": false,
+      "rules_flagged_rate": 0.1333,
+      "rf_flagged_rate": 0.4667,
+      "isolation_forest_flagged_rate": 0.2667,
+      "step3_hybrid_flagged_rate": 0.6467
+    },
+    "CORROBORATED_REAL_EVENT": {
+      "samples": 150,
+      "true_anomalies": 0,
+      "is_benign_nominal": true,
+      "rules_flagged_rate": 0.0,
+      "rf_flagged_rate": 0.7133,
+      "isolation_forest_flagged_rate": 0.5867,
+      "step3_hybrid_flagged_rate": 0.14
+    },
+    "PACKET_BURST_AND_IRREGULAR": {
+      "samples": 150,
+      "true_anomalies": 15,
+      "is_benign_nominal": false,
+      "rules_flagged_rate": 0.0667,
+      "rf_flagged_rate": 0.06,
+      "isolation_forest_flagged_rate": 0.0667,
+      "step3_hybrid_flagged_rate": 0.0667
+    },
+    "RECONNECT_AND_DISCONNECT": {
+      "samples": 150,
+      "true_anomalies": 60,
+      "is_benign_nominal": false,
+      "rules_flagged_rate": 0.4333,
+      "rf_flagged_rate": 0.0733,
+      "isolation_forest_flagged_rate": 0.0,
+      "step3_hybrid_flagged_rate": 0.4333
+    }
+  },
+  "scientific_disclaimer": "Evaluated on synthetic multi-sensor telemetry across controlled operational scenarios. Results demonstrate temporal tracking, CUSUM drift detection, rolling variance flatline identification, and transport-layer sequence monitoring. Performance reflects synthetic benchmarks and does NOT guarantee unvalidated physical field resilience."
+}

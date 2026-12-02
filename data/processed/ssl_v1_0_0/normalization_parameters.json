@@ -1,0 +1,54 @@
+{
+  "normalization_strategy": "global_thermal_scaling",
+  "justification": "Co-located DS18B20 sensors monitor the same physical environment. Global thermal scaling preserves inter-sensor differences (Delta T = T_i - T_j). Per-sensor centering would artificially subtract physical thermal offsets.",
+  "fitted_on_split": "train",
+  "num_training_windows": 574,
+  "num_training_temperature_points": 43560,
+  "measurement_count_reconciliation": {
+    "total_possible_temperature_positions": 44220,
+    "three_sensor_positions": 29340,
+    "two_sensor_positions": 14880,
+    "valid_temperatures_used": 43560,
+    "invalid_or_missing_observations_excluded": 660,
+    "sensor_1_invalid_in_train": 59,
+    "sensor_2_invalid_in_train": 601,
+    "sensor_3_invalid_in_train": 0,
+    "reconciliation_formula": "44220 possible positions - 660 invalid (59 S1 + 601 S2 + 0 S3) = 43560 valid measurements"
+  },
+  "global_temperature": {
+    "mean_c": 29.3733,
+    "std_c": 0.5771,
+    "min_c": 28.56,
+    "max_c": 32.94
+  },
+  "per_sensor_temperature_reference": {
+    "s1": {
+      "mean_c": 29.3001,
+      "std_c": 0.571
+    },
+    "s2": {
+      "mean_c": 29.6125,
+      "std_c": 0.549
+    },
+    "s3": {
+      "mean_c": 29.0952,
+      "std_c": 0.4638
+    }
+  },
+  "temporal_interval": {
+    "mean_dt_s": 2.0249,
+    "std_dt_s": 0.8389,
+    "nominal_dt_s": 2.0
+  },
+  "channel_scaling_rules": {
+    "channel_0_s1_temp": "z = (s1_temp - global_temp.mean) / global_temp.std if s1_valid else 0.0",
+    "channel_1_s2_temp": "z = (s2_temp - global_temp.mean) / global_temp.std if s2_valid else 0.0",
+    "channel_2_s3_temp": "z = (s3_temp - global_temp.mean) / global_temp.std if s3_valid else 0.0",
+    "channel_3_s1_valid": "NO_SCALING: binary mask in {0.0, 1.0}",
+    "channel_4_s2_valid": "NO_SCALING: binary mask in {0.0, 1.0}",
+    "channel_5_s3_valid": "NO_SCALING: binary mask in {0.0, 1.0}",
+    "channel_6_has_sensor_3": "NO_SCALING: binary indicator in {0.0, 1.0}",
+    "channel_7_dt_s": "z = (dt_s - temporal_interval.mean) / temporal_interval.std"
+  },
+  "inverse_transform_formula": "T_c = z * global_temp.std + global_temp.mean"
+}

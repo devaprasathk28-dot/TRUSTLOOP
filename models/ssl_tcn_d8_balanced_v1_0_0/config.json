@@ -1,0 +1,17 @@
+{
+  "model_name": "ssl_tcn_d8_balanced_v1_0_0",
+  "latent_dim": 8,
+  "parameters": 31619,
+  "strategy": "Strategy_A_Session_Aware_Balanced_Sampling",
+  "batch_composition": {
+    "stable_equilibrium": 16,
+    "gradual_ramps": 8,
+    "dynamic_transitions": 8
+  },
+  "session_diversity_damping": "square_root_frequency",
+  "best_epoch": 35,
+  "best_val_loss": 0.174902021256556,
+  "total_epochs": 47,
+  "training_duration_seconds": 380.85,
+  "seed": 42
+}

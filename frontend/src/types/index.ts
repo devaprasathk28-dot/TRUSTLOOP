@@ -31,6 +31,9 @@ export interface OverviewSummary {
   is_live_data: boolean;
   ingestion_errors_count?: number;
   sensor_faults_count?: number;
+  model_status?: string;
+  model_version?: string;
+  model_f1_score?: number;
   latest_incident?: {
     id: number;
     message_id: number | null;
@@ -54,6 +57,8 @@ export interface DeviceSummary {
   sensor_1_valid: boolean | null;
   sensor_2_c: number | null;
   sensor_2_valid: boolean | null;
+  sensor_3_c?: number | null;
+  sensor_3_valid?: boolean | null;
   temp_diff_c: number | null;
   latest_decision: string | null;
   latest_reliability_score: number | null;
@@ -71,6 +76,8 @@ export interface TelemetryPoint {
   sensor_1_valid: boolean | null;
   sensor_2_c: number | null;
   sensor_2_valid: boolean | null;
+  sensor_3_c?: number | null;
+  sensor_3_valid?: boolean | null;
   temp_diff_c: number | null;
   is_valid_reading: boolean;
   validation_status?: string;
@@ -104,11 +111,24 @@ export interface AssessmentItem {
   };
   sensor_1_c: number | null;
   sensor_2_c: number | null;
+  sensor_3_c?: number | null;
   seq: number | null;
   validation_status?: string | null;
   validation_reason?: string | null;
   is_ingestion_fault?: boolean;
   is_simulated?: boolean;
+  hybrid_decision?: string;
+  rule_decision?: string;
+  ml_predicted_class?: string;
+  ml_confidence?: number | null;
+  ml_is_calibrated?: boolean;
+  ml_model_version?: string;
+  ml_latency_ms?: number;
+  arbiter_reason?: string;
+  anomaly_score?: number | null;
+  is_anomaly?: boolean;
+  anomaly_status?: string;
+  anomaly_model_version?: string;
 }
 
 export interface EventHistoryItem {
@@ -120,6 +140,7 @@ export interface EventHistoryItem {
   uptime_ms: number | null;
   sensor_1_c: number | null;
   sensor_2_c: number | null;
+  sensor_3_c?: number | null;
   validation_status: 'VALID' | 'WARNING' | 'INVALID' | string;
   validation_reason: string;
   decision: string | null;
@@ -168,4 +189,52 @@ export interface SimulatorStepResult {
   message_id: number;
   payload: Record<string, any>;
   assessment: AssessmentItem;
+}
+
+export interface ModelStatus {
+  loaded: boolean;
+  status: string;
+  version?: string | null;
+  model_type?: string | null;
+  feature_count?: number | null;
+  class_labels?: string[] | null;
+  calibrated?: boolean | null;
+  test_metrics?: {
+    accuracy?: number;
+    macro_f1?: number;
+    inference_latency_ms?: number;
+    [key: string]: any;
+  } | null;
+  anomaly_detector?: {
+    status: string;
+    model_version?: string | null;
+    algorithm?: string | null;
+    anomaly_threshold?: number | null;
+    contamination?: number | null;
+    validation_metrics?: Record<string, any> | null;
+    error?: string | null;
+  } | null;
+  load_error?: string | null;
+}
+
+export interface ModelEvaluationReport {
+  timestamp?: string;
+  summary?: {
+    rule_only_accuracy?: number;
+    ml_only_accuracy?: number;
+    hybrid_accuracy?: number;
+    safety_override_count?: number;
+    conflict_count?: number;
+  };
+  rule_only_metrics?: Record<string, any>;
+  ml_only_metrics?: Record<string, any>;
+  hybrid_metrics?: Record<string, any>;
+  safety_overrides?: Array<{
+    rule_decision: string;
+    ml_predicted_class: string;
+    hybrid_decision: string;
+    reason: string;
+    count: number;
+  }>;
+  [key: string]: any;
 }

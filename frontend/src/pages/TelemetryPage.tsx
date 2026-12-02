@@ -247,6 +247,7 @@ export const TelemetryPage: React.FC<TelemetryPageProps> = ({
                   <th style={{ padding: '8px 12px' }}>Uptime (ms)</th>
                   <th style={{ padding: '8px 12px' }}>Sensor 1 (°C)</th>
                   <th style={{ padding: '8px 12px' }}>Sensor 2 (°C)</th>
+                  <th style={{ padding: '8px 12px' }}>Sensor 3 (°C)</th>
                   <th style={{ padding: '8px 12px' }}>Diff (ΔT)</th>
                   <th style={{ padding: '8px 12px' }}>Integrity</th>
                 </tr>
@@ -304,6 +305,11 @@ export const TelemetryPage: React.FC<TelemetryPageProps> = ({
                       {pt.sensor_2_c !== null && pt.sensor_2_c !== undefined
                         ? `${pt.sensor_2_c.toFixed(2)}°C`
                         : 'N/A'}
+                    </td>
+                    <td className="mono" style={{ padding: '8px 12px', color: 'var(--chart-sensor3)' }}>
+                      {pt.sensor_3_c !== null && pt.sensor_3_c !== undefined
+                        ? `${pt.sensor_3_c.toFixed(2)}°C`
+                        : '—'}
                     </td>
                     <td className="mono" style={{ padding: '8px 12px' }}>
                       {pt.temp_diff_c !== null && pt.temp_diff_c !== undefined
